@@ -141,7 +141,8 @@ footer{border-top:1px solid #20242d;margin-top:80px;padding-top:20px;color:#646b
 (()=>{
 const $=id=>document.getElementById(id);
 const zone=$('navZone'),edge=$('edge'),sidebar=$('sidebar');
-function toggleMenu(force){const open=typeof force==='boolean'?force:!zone.classList.contains('open');zone.classList.toggle('open',open);if(!open)zone.classList.remove('hover-open');edge.setAttribute('aria-expanded',String(open));edge.textContent=open?'×':'☰';}\nzone.addEventListener('pointerenter',()=>zone.classList.add('hover-open'));zone.addEventListener('pointerleave',()=>zone.classList.remove('hover-open'));
+function toggleMenu(force){const open=typeof force==='boolean'?force:!zone.classList.contains('open');zone.classList.toggle('open',open);if(!open)zone.classList.remove('hover-open');edge.setAttribute('aria-expanded',String(open));edge.textContent=open?'×':'☰';}
+zone.addEventListener('pointerenter',()=>zone.classList.add('hover-open'));zone.addEventListener('pointerleave',()=>zone.classList.remove('hover-open'));
 edge.addEventListener('click',()=>toggleMenu());
 $('closeMenu').addEventListener('click',()=>toggleMenu(false));
 document.addEventListener('keydown',e=>{if(e.key==='Escape')toggleMenu(false);});
