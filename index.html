@@ -8,7 +8,7 @@
 <style>
 :root{color-scheme:dark;--bg:#000;--panel:#101010;--line:#242424;--muted:#858585}
 *{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#000;color:#f5f5f5;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}body{overflow-x:hidden}
-.app{min-height:100vh;background:#000;position:relative}.edge{position:fixed;z-index:20;left:0;top:0;width:14px;height:100vh}
+.app{min-height:100vh;background:#000;position:relative}.edge{position:fixed;z-index:40;left:0;top:42%;width:24px;height:88px;border:1px solid #333;border-left:0;border-radius:0 12px 12px 0;background:rgba(22,22,22,.96);color:#ddd;display:grid;place-items:center;cursor:pointer;box-shadow:5px 0 22px #0009;transition:width .2s,background .2s}.edge:before{content:"›";font-size:25px;line-height:1}.edge:hover{width:32px;background:#292929}.app.nav-open .edge{left:258px;border-left:1px solid #333;border-radius:0 10px 10px 0}.app.nav-open .edge:before{content:"‹"}.sidebar-close{position:absolute;right:14px;top:18px;width:32px;height:32px;border:1px solid #333;border-radius:8px;background:#171717;color:#ddd;font-size:19px;cursor:pointer}.sidebar{padding-top:62px}
 .sidebar{position:fixed;z-index:30;inset:0 auto 0 0;width:258px;padding:30px 22px;background:rgba(13,13,13,.97);border-right:1px solid #242424;backdrop-filter:blur(20px);transform:translateX(-101%);transition:transform .48s cubic-bezier(.22,.8,.2,1);display:flex;flex-direction:column}
 .app.nav-open .sidebar{transform:translateX(0)}.main{max-width:1600px;margin:auto;padding:34px clamp(20px,5vw,76px) 70px;transition:padding .48s cubic-bezier(.22,.8,.2,1)}.app.nav-open .main{padding-left:calc(clamp(20px,5vw,76px) + 258px)}
 .brand{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:.28em;font-size:14px}.brand-mark{width:36px;height:36px;border-radius:11px;background:#f5f5f5;color:#050505;display:grid;place-items:center;font-size:19px;letter-spacing:0}.sub{font-size:9px;letter-spacing:.22em;color:#656565;margin-top:4px}.nav-label{font-size:9px;letter-spacing:.2em;color:#5e5e5e;margin:35px 0 12px}.nav-item{display:flex;align-items:center;gap:13px;padding:12px;border-radius:9px;color:#929292;font-size:13px;cursor:pointer;transition:background .2s,color .2s}.nav-item:hover,.nav-item.active{background:#222;color:#fff}.nav-icon{width:18px;text-align:center;font-size:16px}
@@ -62,7 +62,7 @@
 <div class="app" id="app">
 <div class="edge" id="edge"></div>
 <aside class="sidebar" id="sidebar">
-  <div class="brand"><div class="brand-mark">W</div><div>WALL<div class="sub">WALLPAPER STUDIO</div></div></div>
+  <button class="sidebar-close" id="sidebar-close" aria-label="Close menu">×</button><div class="brand"><div class="brand-mark">W</div><div>WALL<div class="sub">WALLPAPER STUDIO</div></div></div>
   <div class="nav-label">LIBRARY</div>
   <div class="nav-item active" data-filter="All"><span class="nav-icon">▦</span>Discover</div>
   <div class="nav-item" data-filter="AMOLED"><span class="nav-icon">◐</span>AMOLED</div>
@@ -120,7 +120,7 @@
 <script>
 (()=>{const app=document.getElementById('app'),sidebar=document.getElementById('sidebar'),edge=document.getElementById('edge');let closeTimer;
 const open=()=>{clearTimeout(closeTimer);app.classList.add('nav-open')};const close=()=>{closeTimer=setTimeout(()=>app.classList.remove('nav-open'),260)};
-edge.addEventListener('mouseenter',open);sidebar.addEventListener('mouseenter',open);sidebar.addEventListener('mouseleave',close);document.getElementById('menu').addEventListener('click',()=>app.classList.toggle('nav-open'));
+edge.addEventListener('mouseenter',open);edge.addEventListener('click',()=>app.classList.toggle('nav-open'));sidebar.addEventListener('mouseenter',open);document.getElementById('menu').addEventListener('click',()=>app.classList.toggle('nav-open'));document.getElementById('sidebar-close').addEventListener('click',()=>app.classList.remove('nav-open'));
 const cards=[...document.querySelectorAll('.wall')],chips=[...document.querySelectorAll('.chip')],nav=[...document.querySelectorAll('.nav-item')];
 function filter(value){let n=0;cards.forEach(card=>{const show=value==='All'||(value==='Favorites'?card.querySelector('.heart').classList.contains('saved'):value==='Downloaded'?false:card.dataset.category===value);card.hidden=!show;if(show)n++});document.getElementById('heading').textContent=value==='All'?'Featured collection':value;document.getElementById('count').textContent=String(n).padStart(2,'0')+' WALLPAPERS';chips.forEach(x=>x.classList.toggle('active',x.dataset.filter===value));nav.forEach(x=>x.classList.toggle('active',x.dataset.filter===value))}
 chips.forEach(x=>x.addEventListener('click',()=>filter(x.dataset.filter)));nav.forEach(x=>x.addEventListener('click',()=>filter(x.dataset.filter)));
