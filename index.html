@@ -374,7 +374,7 @@ $('avZoomOut').addEventListener('click',()=>{zoom=Math.max(60,zoom-10);$('avZoom
 $('avRotate').addEventListener('click',()=>{rotated=!rotated;canvas.style.transform='scale('+zoom/100+')'+(rotated?' rotate(180deg)':'');});
 $('avOverlay').addEventListener('change',()=>{$('avGridToggle').checked=$('avOverlay').checked;draw();});
 $('avGridToggle').addEventListener('change',()=>{$('avOverlay').checked=$('avGridToggle').checked;draw();});
-$('avPreviewToggle').addEventListener('change',()=>{$('.av-screen').style.opacity=$('avPreviewToggle').checked?'1':'.12';});
+$('avPreviewToggle').addEventListener('change',()=>{document.querySelector('.av-screen').style.opacity=$('avPreviewToggle').checked?'1':'.12';});
 document.querySelectorAll('[data-av-mode]').forEach(b=>b.addEventListener('click',()=>{
  document.querySelectorAll('[data-av-mode]').forEach(x=>x.classList.toggle('active',x===b));
  const mode=b.dataset.avMode;
