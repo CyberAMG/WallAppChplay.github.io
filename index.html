@@ -247,7 +247,7 @@ body.menu-visible main{filter:brightness(.65);pointer-events:none}
   </div>
  </div>
  <aside class="av-side">
-  <div class="av-side-top"><span id="avSettingsTitle">ANIMATION SETTINGS</span><select class="av-mode-select" id="effect"><option value="scroll">Scroll</option><option value="pulse">Pulse</option><option value="glitch">Glitch</option><option value="wave">Wave</option><option value="static">Static</option><option value="breathe">Breathe</option><option value="scan">Scanline</option></select></div>
+  <div class="av-side-top"><span id="avSettingsTitle">ANIMATION SETTINGS</span><select class="av-mode-select" id="effect"><option value="scroll">Scroll</option><option value="scroll-glitch">Scroll + Glitch</option><option value="pulse">Pulse</option><option value="glitch">Glitch</option><option value="wave">Wave</option><option value="static">Static</option><option value="breathe">Breathe</option><option value="scan">Scanline</option></select></div>
   <details class="av-accordion" open><summary>Content Library</summary><div class="av-accordion-body">
    <div style="font-size:9px;color:#7f8795;margin:2px 0 10px">CHOOSE A STARTING PRESET</div>
    <div class="av-library">
@@ -406,8 +406,8 @@ function draw(now=performance.now()){
  lastPaint=now;
  if(!custom.classList.contains('active'))return;
  const w=canvas.width,h=canvas.height,t=(now-start)/1000;
- const effect=$('effect').value,brightness=+$('brightness').value/100,glow=+$('glow').value/100,dot=+$('size').value;
- const flickerBucket=Math.floor(now/58),glitchTick=Math.floor(t*12),glitchBeat=Math.floor(t*2.15),glitchLocal=(t*2.15)%1,glitchChance=ledNoise(glitchBeat,19,7),glitchBurst=effect==='glitch'&&glitchChance>.54&&glitchLocal<(.12+ledNoise(glitchBeat,23,9)*.16);
+ const effect=$('effect').value,scrollMode=effect==='scroll'||effect==='scroll-glitch',glitchMode=effect==='glitch'||effect==='scroll-glitch',brightness=+$('brightness').value/100,glow=+$('glow').value/100,dot=+$('size').value;
+ const flickerBucket=Math.floor(now/58),glitchTick=Math.floor(t*9),glitchBeat=Math.floor(t*1.7),glitchLocal=(t*1.7)%1,glitchChance=ledNoise(glitchBeat,19,7),glitchBurst=glitchMode&&glitchChance>.76&&glitchLocal<(.07+ledNoise(glitchBeat,23,9)*.09);
  const cols=184,rows=80,left=8,right=w-8,top=8,bottom=h-8;
  const sx=(right-left)/(cols-1),sy=(bottom-top)/(rows-1),pitch=Math.min(sx,sy);
  const radius=Math.min(pitch*.48,2.9+dot*.2);
@@ -419,8 +419,8 @@ function draw(now=performance.now()){
   const scale=Math.min(w*.94/imageSource.width,h*.86/imageSource.height);
   const iw=imageSource.width*scale,ih=imageSource.height*scale;
   let ix=(w-iw)/2;
-  if(effect==='scroll')ix=w-((t*(+$('speed').value*38))%(w+iw));
-  if(effect==='glitch'&&glitchBurst)ix+=(ledNoise(glitchBeat,7,3)-.5)*34;
+  if(scrollMode)ix=w-((t*(+$('speed').value*38))%(w+iw));
+  if(glitchMode&&glitchBurst)ix+=(ledNoise(glitchBeat,7,3)-.5)*34;
   mctx.drawImage(imageSource,ix,(h-ih)/2,iw,ih);
  }else if($('avTextToggle').checked){
   const family=$('avFont').value;
@@ -452,11 +452,11 @@ function draw(now=performance.now()){
   const totalH=lineHeight*safeLines.length;
   const baseY=(h-totalH)/2+lineHeight/2;
   const scrollWidth=Math.max(1,...safeLines.map(item=>mctx.measureText(item).width));
-  const scrollOffset=effect==='scroll'?w-((t*(+$('speed').value*38))%(w+scrollWidth))+scrollWidth/2:0;
+  const scrollOffset=scrollMode?w-((t*(+$('speed').value*38))%(w+scrollWidth))+scrollWidth/2:0;
   for(let i=0;i<safeLines.length;i++){
-   let x=effect==='scroll'?scrollOffset:w/2;
-   if(effect==='glitch'&&glitchBurst)x+=(ledNoise(glitchBeat,i,5)-.5)*30;
-   if(effect==='scroll'){
+   let x=scrollMode?scrollOffset:w/2;
+   if(glitchMode&&glitchBurst)x+=(ledNoise(glitchBeat,i,5)-.5)*30;
+   if(scrollMode){
     mctx.lineWidth=Math.max(1.1,fitted*.025);mctx.strokeStyle='#fff';
     mctx.strokeText(safeLines[i],x,baseY+i*lineHeight);
     mctx.fillText(safeLines[i],x,baseY+i*lineHeight);
@@ -482,22 +482,21 @@ function draw(now=performance.now()){
   let sampleX=x;
   const rowNoise=ledNoise(row,glitchBeat,13);
   // Stable horizontal tear bands hold their shape through each glitch burst.
-  if(effect==='glitch'&&rowNoise>.70&&rowNoise<.91){
-   const direction=rowNoise>.81?1:-1;
-   sampleX+=direction*(5+ledNoise(row,glitchBeat,17)*22);
-   sampleY+=(ledNoise(row,glitchBeat,4)-.5)*3;
+  if(glitchMode&&glitchBurst&&rowNoise>.78&&rowNoise<.88){
+   const direction=rowNoise>.83?1:-1;
+   sampleX+=direction*(2+ledNoise(row,glitchBeat,17)*7);
   }
-  if(effect==='glitch'&&glitchBurst&&ledNoise(col,row,glitchBeat)>.84)sampleX+=(ledNoise(col,row,glitchBeat+9)-.5)*10;
+  if(glitchMode&&glitchBurst&&ledNoise(col,row,glitchBeat)>.94)sampleX+=(ledNoise(col,row,glitchBeat+9)-.5)*4;
   const ix=Math.max(0,Math.min(w-1,Math.round(sampleX))),iy=Math.max(0,Math.min(h-1,Math.round(sampleY)));
   const alpha=pixels[(iy*w+ix)*4+3]/255;
   let level=alpha;
   if(effect==='scan'&&alpha>.12){const scan=(t*18)%(h+60)-30;level*=.48+.52*Math.max(0,1-Math.abs(y-scan)/55);}
-  if(effect==='glitch'&&alpha>.12){
+  if(glitchMode&&alpha>.12){
    const ledJitter=ledNoise(col,row,glitchTick),rowJitter=ledNoise(row,glitchBeat,31);
-   if(glitchBurst&&rowJitter>.70&&rowJitter<.88)level*=.18+ledJitter*.24;
-   else if(ledJitter>.992)level=0;
-   else if(ledJitter>.95)level*=.42+ledJitter*.18;
-   else if(glitchBurst&&ledJitter>.72)level=Math.min(1,level*(1.04+ledJitter*.18));
+   if(glitchBurst&&rowJitter>.80&&rowJitter<.88)level*=.48+ledJitter*.20;
+   else if(ledJitter>.997)level=0;
+   else if(ledJitter>.975)level*=.72+ledJitter*.12;
+   else if(glitchBurst&&ledJitter>.90)level=Math.min(1,level*(1.02+ledJitter*.08));
   }
   const active=level>.14;
   const r=radius;
