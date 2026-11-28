@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#000000">
+<title>WALL — Wallpaper Studio</title>
+<style>
+:root{color-scheme:dark;--bg:#000;--panel:#101010;--line:#242424;--muted:#858585}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#000;color:#f5f5f5;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}body{overflow-x:hidden}
+.app{min-height:100vh;background:#000;position:relative}.edge{position:fixed;z-index:20;left:0;top:0;width:14px;height:100vh}
+.sidebar{position:fixed;z-index:30;inset:0 auto 0 0;width:258px;padding:30px 22px;background:rgba(13,13,13,.97);border-right:1px solid #242424;backdrop-filter:blur(20px);transform:translateX(-101%);transition:transform .48s cubic-bezier(.22,.8,.2,1);display:flex;flex-direction:column}
+.app.nav-open .sidebar{transform:translateX(0)}.main{max-width:1600px;margin:auto;padding:34px clamp(20px,5vw,76px) 70px;transition:padding .48s cubic-bezier(.22,.8,.2,1)}.app.nav-open .main{padding-left:calc(clamp(20px,5vw,76px) + 258px)}
+.brand{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:.28em;font-size:14px}.brand-mark{width:36px;height:36px;border-radius:11px;background:#f5f5f5;color:#050505;display:grid;place-items:center;font-size:19px;letter-spacing:0}.sub{font-size:9px;letter-spacing:.22em;color:#656565;margin-top:4px}.nav-label{font-size:9px;letter-spacing:.2em;color:#5e5e5e;margin:35px 0 12px}.nav-item{display:flex;align-items:center;gap:13px;padding:12px;border-radius:9px;color:#929292;font-size:13px;cursor:pointer;transition:background .2s,color .2s}.nav-item:hover,.nav-item.active{background:#222;color:#fff}.nav-icon{width:18px;text-align:center;font-size:16px}
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:75px}.menu-button{border:1px solid #292929;background:#080808;color:#aaa;padding:9px 13px;border-radius:9px;cursor:pointer}.menu-button:hover{color:#fff;border-color:#555}
+.eyebrow{font-size:10px;letter-spacing:.32em;color:#777;margin-bottom:17px}.hero h1{font-size:clamp(40px,6vw,76px);letter-spacing:-.065em;line-height:.98;font-weight:600;margin:0}.hero h1 span{color:#555}.hero p{color:#777;font-size:14px;margin:18px 0 0}.filters{display:flex;gap:9px;overflow:auto;padding:38px 0 28px;scrollbar-width:none}.filters::-webkit-scrollbar{display:none}.chip{white-space:nowrap;border:1px solid #292929;background:transparent;color:#999;padding:9px 16px;border-radius:30px;font-size:11px;cursor:pointer;transition:.2s}.chip:hover{border-color:#777;color:#fff}.chip.active{background:#f3f3f3;color:#050505;border-color:#f3f3f3}
+.section-head{display:flex;align-items:center;justify-content:space-between;margin:10px 0 17px}.section-head strong{font-size:13px;font-weight:550}.section-head span{font-size:9px;letter-spacing:.16em;color:#666}
+.gallery{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:190px;gap:13px}.wall{position:relative;overflow:hidden;border:1px solid #242424;border-radius:13px;background:#111;cursor:pointer;isolation:isolate;transform:translateZ(0);transition:border-color .35s,transform .35s}.wall:first-child{grid-column:span 2;grid-row:span 2}.wall:nth-child(4){grid-row:span 2}.wall:hover{border-color:#777;transform:translateY(-3px)}.wall img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform 1s cubic-bezier(.2,.7,.2,1),filter .5s;will-change:transform}.wall:hover img{transform:scale(1.09);filter:brightness(1.08)}.wall:after{content:"";position:absolute;inset:35% 0 0;background:linear-gradient(transparent,rgba(0,0,0,.68));z-index:1;pointer-events:none}.wall-title{position:absolute;z-index:2;left:17px;bottom:16px;font-size:13px;font-weight:550;text-shadow:0 2px 10px #000}.wall-tag{display:block;font-size:9px;letter-spacing:.16em;color:#ccc;margin-bottom:5px}.heart{position:absolute;z-index:3;right:12px;top:12px;width:34px;height:34px;border-radius:50%;border:1px solid #ffffff55;background:#0006;color:white;font-size:17px;cursor:pointer;backdrop-filter:blur(10px)}.heart.saved{color:#ff647c}
+.footer{text-align:center;color:#444;font-size:9px;letter-spacing:.24em;margin:50px 0 0}
+.preview{position:fixed;inset:0;z-index:50;background:#000e;backdrop-filter:blur(12px);display:none;align-items:center;justify-content:center;padding:25px}.preview.show{display:flex}.preview-card{height:min(78vh,720px);aspect-ratio:9/19;border:1px solid #555;border-radius:25px;overflow:hidden;position:relative;box-shadow:0 25px 100px #000}.preview-card img{width:100%;height:100%;object-fit:cover}.preview-close{position:absolute;right:25px;top:22px;border:1px solid #555;background:#111;color:white;border-radius:50%;width:42px;height:42px;font-size:22px;cursor:pointer}.preview-caption{position:absolute;bottom:0;left:0;right:0;padding:25px 18px;background:linear-gradient(transparent,#000b);font-size:13px}
+@media(max-width:850px){.gallery{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:175px}.wall:first-child{grid-column:span 2}.wall:nth-child(4){grid-row:span 1}.app.nav-open .main{padding-left:20px}.sidebar{box-shadow:15px 0 60px #0009}}
+@media(max-width:520px){.main{padding:22px 16px 50px}.topbar{margin-bottom:58px}.gallery{gap:9px;grid-auto-rows:150px}.wall:first-child{height:300px}.wall-title{left:12px;bottom:12px}.hero p{font-size:12px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+<div class="edge" id="edge"></div>
+<aside class="sidebar" id="sidebar">
+  <div class="brand"><div class="brand-mark">W</div><div>WALL<div class="sub">WALLPAPER STUDIO</div></div></div>
+  <div class="nav-label">LIBRARY</div>
+  <div class="nav-item active" data-filter="All"><span class="nav-icon">▦</span>Discover</div>
+  <div class="nav-item" data-filter="AMOLED"><span class="nav-icon">◐</span>AMOLED</div>
+  <div class="nav-item" data-filter="Abstract"><span class="nav-icon">✳</span>Abstract</div>
+  <div class="nav-item" data-filter="Nature"><span class="nav-icon">⌁</span>Nature</div>
+  <div class="nav-item" data-filter="Gaming"><span class="nav-icon">◈</span>Gaming</div>
+  <div class="nav-label">PERSONAL</div>
+  <div class="nav-item" data-filter="Favorites"><span class="nav-icon">♡</span>Favorites</div>
+  <div class="nav-item" data-filter="Downloaded"><span class="nav-icon">↓</span>Downloads</div>
+  <div style="margin-top:auto;color:#555;font-size:9px;letter-spacing:.15em">WALL STUDIO · BETA</div>
+</aside>
+<main class="main">
+  <header class="topbar"><div class="brand">WALL<span style="color:#555">.</span></div><button class="menu-button" id="menu">☰ &nbsp; Menu</button></header>
+  <section class="hero"><div class="eyebrow">YOUR SCREEN. YOUR WORLD.</div><h1>Find your <span>wall.</span></h1><p>A collection of visuals for your own space.</p></section>
+  <div class="filters" id="filters"><button class="chip active" data-filter="All">All wallpapers</button><button class="chip" data-filter="AMOLED">AMOLED</button><button class="chip" data-filter="Abstract">Abstract</button><button class="chip" data-filter="Nature">Nature</button><button class="chip" data-filter="Gaming">Gaming</button></div>
+  <div class="section-head"><strong id="heading">Featured collection</strong><span id="count">06 WALLPAPERS</span></div>
+  <section class="gallery" id="gallery">
+    <article class="wall" data-category="Abstract"><img src="https://images.unsplash.com/photo-1462331940025-496dfbfc7564?w=1200&q=85" alt="Cosmic nebula"><div class="wall-title"><span class="wall-tag">FEATURED</span>Cosmic Silence</div><button class="heart" aria-label="Favorite">♡</button></article>
+    <article class="wall" data-category="Nature"><img src="https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=900&q=85" alt="Mountain lake"><div class="wall-title">Into the wild</div><button class="heart" aria-label="Favorite">♡</button></article>
+    <article class="wall" data-category="AMOLED"><img src="https://images.unsplash.com/photo-1519608487953-e999c86e7455?w=900&q=85" alt="Night sky"><div class="wall-title">Nightfall</div><button class="heart" aria-label="Favorite">♡</button></article>
+    <article class="wall" data-category="Gaming"><img src="https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=900&q=85" alt="Abstract digital scene"><div class="wall-title">Digital Realm</div><button class="heart" aria-label="Favorite">♡</button></article>
+    <article class="wall" data-category="Abstract"><img src="https://images.unsplash.com/photo-1550745165-9bc0b252726f?w=900&q=85" alt="Retro gaming"><div class="wall-title">Retro Future</div><button class="heart" aria-label="Favorite">♡</button></article>
+    <article class="wall" data-category="AMOLED"><img src="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=900&q=85" alt="Dark landscape"><div class="wall-title">Quiet Earth</div><button class="heart" aria-label="Favorite">♡</button></article>
+  </section>
+  <div class="footer">WALLPAPER IS AN ART OF SPACE.</div>
+</main>
+</div>
+<div class="preview" id="preview"><button class="preview-close" id="close" aria-label="Close preview">×</button><div class="preview-card"><img id="preview-img" src="" alt="Wallpaper preview"><div class="preview-caption" id="preview-title"></div></div></div>
+<script>
+(()=>{const app=document.getElementById('app'),sidebar=document.getElementById('sidebar'),edge=document.getElementById('edge');let closeTimer;
+const open=()=>{clearTimeout(closeTimer);app.classList.add('nav-open')};const close=()=>{closeTimer=setTimeout(()=>app.classList.remove('nav-open'),260)};
+edge.addEventListener('mouseenter',open);sidebar.addEventListener('mouseenter',open);sidebar.addEventListener('mouseleave',close);document.getElementById('menu').addEventListener('click',()=>app.classList.toggle('nav-open'));
+const cards=[...document.querySelectorAll('.wall')],chips=[...document.querySelectorAll('.chip')],nav=[...document.querySelectorAll('.nav-item')];
+function filter(value){let n=0;cards.forEach(card=>{const show=value==='All'||(value==='Favorites'?card.querySelector('.heart').classList.contains('saved'):value==='Downloaded'?false:card.dataset.category===value);card.hidden=!show;if(show)n++});document.getElementById('heading').textContent=value==='All'?'Featured collection':value;document.getElementById('count').textContent=String(n).padStart(2,'0')+' WALLPAPERS';chips.forEach(x=>x.classList.toggle('active',x.dataset.filter===value));nav.forEach(x=>x.classList.toggle('active',x.dataset.filter===value))}
+chips.forEach(x=>x.addEventListener('click',()=>filter(x.dataset.filter)));nav.forEach(x=>x.addEventListener('click',()=>filter(x.dataset.filter)));
+cards.forEach(card=>{card.addEventListener('click',e=>{if(e.target.closest('.heart'))return;const img=card.querySelector('img');document.getElementById('preview-img').src=img.src;document.getElementById('preview-title').textContent=card.querySelector('.wall-title').innerText;document.getElementById('preview').classList.add('show')});card.querySelector('.heart').addEventListener('click',e=>{e.stopPropagation();e.currentTarget.classList.toggle('saved');e.currentTarget.textContent=e.currentTarget.classList.contains('saved')?'♥':'♡'})});
+document.getElementById('close').addEventListener('click',()=>document.getElementById('preview').classList.remove('show'));document.getElementById('preview').addEventListener('click',e=>{if(e.target.id==='preview')e.currentTarget.classList.remove('show')});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){document.getElementById('preview').classList.remove('show');app.classList.remove('nav-open')}});
+})();
+</script>
+</body>
+</html>
