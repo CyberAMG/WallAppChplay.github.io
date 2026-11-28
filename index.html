@@ -130,7 +130,7 @@ footer{border-top:1px solid #20242d;margin-top:80px;padding-top:20px;color:#646b
 <div class="av-head">
  <div><div class="av-brand">WALL <span>MATRIX</span></div><div class="av-device">WALL CREATIVE LAB &nbsp; / &nbsp; MATRIX DISPLAY EDITOR</div></div>
  <div class="av-tabs" role="tablist" aria-label="Editor modes">
-  <button class="av-tab active" title="Animation mode" data-av-mode="animation">▧</button><button class="av-tab" title="Text effects" data-av-mode="text">≋</button><button class="av-tab" title="Audio mode" data-av-mode="audio">♫</button><button class="av-tab" title="System settings" data-av-mode="system">⚙</button>
+  <button class="av-tab active" title="Animation mode" data-av-mode="animation">▧</button><button class="av-tab" title="Text effects" data-av-mode="text">≋</button><button class="av-tab" title="Waveform mode" data-av-mode="audio">♫</button><button class="av-tab" title="System settings" data-av-mode="system">⚙</button>
  </div>
  <button class="av-apply" id="applyEffect">APPLY EFFECT</button>
 </div>
@@ -176,9 +176,9 @@ footer{border-top:1px solid #20242d;margin-top:80px;padding-top:20px;color:#646b
    <div class="field"><label for="size">LED size <output id="sizeOut">5</output></label><input id="size" type="range" min="2" max="9" value="5"></div>
   </div></details>
   <details class="av-accordion"><summary>Power & Display</summary><div class="av-accordion-body">
-   <div class="av-toggle-row"><span>Enable matrix preview</span><input class="av-switch" type="checkbox" checked></div>
+   <div class="av-toggle-row"><span>Enable matrix preview</span><input class="av-switch" type="checkbox" id="avPreviewToggle" checked></div>
    <div class="av-toggle-row"><span>Show LED grid overlay</span><input class="av-switch" type="checkbox" id="avGridToggle" checked></div>
-   <div class="av-toggle-row"><span>Loop animation</span><input class="av-switch" type="checkbox" checked></div>
+   <div class="av-toggle-row"><span>Loop animation</span><input class="av-switch" type="checkbox" id="avLoopToggle" checked></div>
   </div></details>
  </aside>
 </div>
@@ -303,7 +303,7 @@ function draw(now=performance.now()){
   if(effect==='scroll')x=w-((t*(+$('speed').value*55))%(w+textWidth));
   if(effect==='glitch'&&Math.floor(t*12)%13===0)x+=(Math.random()-.5)*32;
   const y=h/2;
-  mctx.fillText(text,x,y);
+  if($('avTextToggle').checked)mctx.fillText(text,x,y);
  }
  const pixels=mctx.getImageData(0,0,w,h).data;
  const rgb=hexRgb(color);
@@ -319,14 +319,27 @@ function draw(now=performance.now()){
    if(active||$('avOverlay').checked){
     const radius=active?dot:Math.max(1,dot*.42);
     const a=active?brightness*pulse*alpha:.14;
-    if(active&&glow>0){
-     ctx.beginPath();ctx.fillStyle='rgba('+rgb.join(',')+','+(a*.12*glow)+')';
-     ctx.arc(px,py,radius*(2.2+glow),0,Math.PI*2);ctx.fill();
+    if(active){
+     ctx.beginPath();ctx.fillStyle='#080b11';ctx.arc(px,py,radius+1.8,0,Math.PI*2);ctx.fill();
+     if(glow>0){
+      const bloom=ctx.createRadialGradient(px,py,radius*.35,px,py,radius*(2.2+glow*1.8));
+      bloom.addColorStop(0,'rgba('+rgb.join(',')+','+(a*.24*glow)+')');
+      bloom.addColorStop(1,'rgba('+rgb.join(',')+',0)');
+      ctx.beginPath();ctx.fillStyle=bloom;ctx.arc(px,py,radius*(2.2+glow*1.8),0,Math.PI*2);ctx.fill();
+     }
+     const lens=ctx.createRadialGradient(px-radius*.32,py-radius*.38,.2,px,py,radius*1.35);
+     lens.addColorStop(0,'rgba(255,255,255,'+(a*.95)+')');
+     lens.addColorStop(.22,'rgba('+rgb.join(',')+','+a+')');
+     lens.addColorStop(.72,'rgba('+rgb.join(',')+','+(a*.88)+')');
+     lens.addColorStop(1,'rgba('+Math.round(rgb[0]*.32)+','+Math.round(rgb[1]*.32)+','+Math.round(rgb[2]*.32)+','+(a*.9)+')');
+     ctx.beginPath();ctx.fillStyle=lens;ctx.arc(px+(jitter?(Math.random()-.5)*8:0),py,radius,0,Math.PI*2);ctx.fill();
+     ctx.beginPath();ctx.fillStyle='rgba(255,255,255,'+(a*.42)+')';ctx.arc(px-radius*.27,py-radius*.3,Math.max(.55,radius*.2),0,Math.PI*2);ctx.fill();
+    }else{
+     const off=ctx.createRadialGradient(px-radius*.25,py-radius*.3,.1,px,py,radius*1.4);
+     off.addColorStop(0,'rgba(104,115,135,.22)');off.addColorStop(1,'rgba(30,36,48,.42)');
+     ctx.beginPath();ctx.fillStyle=off;ctx.arc(px,py,radius,0,Math.PI*2);ctx.fill();
+     ctx.beginPath();ctx.strokeStyle='rgba(120,132,153,.12)';ctx.lineWidth=.7;ctx.arc(px,py,radius+.6,0,Math.PI*2);ctx.stroke();
     }
-    ctx.beginPath();
-    ctx.fillStyle=active?'rgba('+rgb.join(',')+','+a+')':'rgba(135,145,164,.14)';
-    ctx.arc(px+(jitter?(Math.random()-.5)*8:0),py,radius,0,Math.PI*2);ctx.fill();
-    if(active&&brightness>.65){ctx.beginPath();ctx.fillStyle='rgba(255,255,255,'+(a*.28)+')';ctx.arc(px-dot*.22,py-dot*.22,Math.max(.6,dot*.27),0,Math.PI*2);ctx.fill();}
    }
   }
  }
@@ -361,6 +374,7 @@ $('avZoomOut').addEventListener('click',()=>{zoom=Math.max(60,zoom-10);$('avZoom
 $('avRotate').addEventListener('click',()=>{rotated=!rotated;canvas.style.transform='scale('+zoom/100+')'+(rotated?' rotate(180deg)':'');});
 $('avOverlay').addEventListener('change',()=>{$('avGridToggle').checked=$('avOverlay').checked;draw();});
 $('avGridToggle').addEventListener('change',()=>{$('avOverlay').checked=$('avGridToggle').checked;draw();});
+$('avPreviewToggle').addEventListener('change',()=>{$('.av-screen').style.opacity=$('avPreviewToggle').checked?'1':'.12';});
 document.querySelectorAll('[data-av-mode]').forEach(b=>b.addEventListener('click',()=>{
  document.querySelectorAll('[data-av-mode]').forEach(x=>x.classList.toggle('active',x===b));
  const mode=b.dataset.avMode;
@@ -378,7 +392,7 @@ function playFrames(){
  if(frameTimer){stopFramePlayback();return;}
  if(frames.length<2){start=performance.now();draw();return;}
  $('avPlay').textContent='Ⅱ';
- const step=()=>{currentFrame=(currentFrame+1)%frames.length;applyState(frames[currentFrame]);renderFrames();frameTimer=setTimeout(step,Math.max(250,frames[currentFrame].duration*1000));};
+ const step=()=>{let next=currentFrame+1;if(next>=frames.length){if($('avLoopToggle').checked)next=0;else{currentFrame=frames.length-1;applyState(frames[currentFrame]);renderFrames();stopFramePlayback();return;}}currentFrame=next;applyState(frames[currentFrame]);renderFrames();frameTimer=setTimeout(step,Math.max(250,frames[currentFrame].duration*1000));};
  frameTimer=setTimeout(step,Math.max(250,frames[currentFrame].duration*1000));
 }
 $('avPlay').addEventListener('click',playFrames);
