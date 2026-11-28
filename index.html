@@ -466,7 +466,18 @@ function draw(now=performance.now()){
    ctx.beginPath();ctx.fillStyle='rgba(255,255,255,'+(a*.66)+')';ctx.ellipse(x-r*.28,y-r*.34,r*.23,Math.max(.35,r*.095),-.5,0,Math.PI*2);ctx.fill();
    ctx.beginPath();ctx.strokeStyle='rgba(255,255,255,'+(a*.18)+')';ctx.lineWidth=.55;ctx.arc(x,y,r*.78,Math.PI*1.12,Math.PI*1.78);ctx.stroke();
   }
-  if(overlay&&col%4===0&&row%4===0){ctx.beginPath();ctx.fillStyle='rgba(190,200,215,.045)';ctx.arc(x,y,r+2.6,0,Math.PI*2);ctx.fill();}
+  if(overlay){
+   // Physical LED overlay: an individual lens rim and tiny specular point for every pixel.
+   ctx.beginPath();
+   ctx.strokeStyle=active?'rgba(235,242,255,.34)':'rgba(145,158,178,.24)';
+   ctx.lineWidth=.65;
+   ctx.arc(x,y,r+1.05,0,Math.PI*2);
+   ctx.stroke();
+   ctx.beginPath();
+   ctx.fillStyle=active?'rgba(255,255,255,.34)':'rgba(180,192,208,.13)';
+   ctx.arc(x-r*.22,y-r*.25,Math.max(.35,r*.12),0,Math.PI*2);
+   ctx.fill();
+  }
  }
  raf=requestAnimationFrame(draw);
 }
