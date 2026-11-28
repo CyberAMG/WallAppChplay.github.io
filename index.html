@@ -407,10 +407,10 @@ function draw(now=performance.now()){
  if(!custom.classList.contains('active'))return;
  const w=canvas.width,h=canvas.height,t=(now-start)/1000;
  const effect=$('effect').value,brightness=+$('brightness').value/100,glow=+$('glow').value/100,dot=+$('size').value;
- const flickerBucket=Math.floor(now/47),glitchTick=Math.floor(t*31),glitchBeat=Math.floor(t*3.7),glitchLocal=(t*3.7)%1,glitchChance=ledNoise(glitchBeat,19,7),glitchBurst=effect==='glitch'&&glitchChance>.48&&glitchLocal<(.055+ledNoise(glitchBeat,23,9)*.19);
+ const flickerBucket=Math.floor(now/58),glitchTick=Math.floor(t*12),glitchBeat=Math.floor(t*2.15),glitchLocal=(t*2.15)%1,glitchChance=ledNoise(glitchBeat,19,7),glitchBurst=effect==='glitch'&&glitchChance>.54&&glitchLocal<(.12+ledNoise(glitchBeat,23,9)*.16);
  const cols=168,rows=74,left=8,right=w-8,top=8,bottom=h-8;
  const sx=(right-left)/(cols-1),sy=(bottom-top)/(rows-1),pitch=Math.min(sx,sy);
- const radius=Math.min(pitch*.48,2.9+dot*.2);
+ const radius=Math.min(pitch*.50,3.0+dot*.2);
  ctx.globalAlpha=1;ctx.fillStyle='#000';ctx.fillRect(0,0,w,h);
  mctx.clearRect(0,0,w,h);
  const text=($('message').value||' ').toUpperCase(),fontSize=+$('avFontSize').value;
@@ -473,23 +473,24 @@ function draw(now=performance.now()){
   let sampleY=y;
   if(effect==='wave')sampleY=y+Math.sin(col*.105-t*1.6)*7;
   let sampleX=x;
-  const rowNoise=ledNoise(row,glitchTick,Math.floor(t*11));
-  if(effect==='glitch'&&rowNoise>.66&&rowNoise<.91){
-   const direction=rowNoise>.79?1:-1;
-   sampleX+=direction*(7+ledNoise(row,glitchTick,13)*31);
-   sampleY+=(ledNoise(row,glitchTick,4)-.5)*9;
+  const rowNoise=ledNoise(row,glitchBeat,13);
+  // Stable horizontal tear bands hold their shape through each glitch burst.
+  if(effect==='glitch'&&rowNoise>.70&&rowNoise<.91){
+   const direction=rowNoise>.81?1:-1;
+   sampleX+=direction*(5+ledNoise(row,glitchBeat,17)*22);
+   sampleY+=(ledNoise(row,glitchBeat,4)-.5)*3;
   }
-  if(effect==='glitch'&&glitchBurst&&ledNoise(col,row,glitchBeat)>.72)sampleX+=(ledNoise(col,row,glitchTick+9)-.5)*18;
+  if(effect==='glitch'&&glitchBurst&&ledNoise(col,row,glitchBeat)>.84)sampleX+=(ledNoise(col,row,glitchBeat+9)-.5)*10;
   const ix=Math.max(0,Math.min(w-1,Math.round(sampleX))),iy=Math.max(0,Math.min(h-1,Math.round(sampleY)));
   const alpha=pixels[(iy*w+ix)*4+3]/255;
   let level=alpha;
   if(effect==='scan'&&alpha>.12){const scan=(t*18)%(h+60)-30;level*=.48+.52*Math.max(0,1-Math.abs(y-scan)/55);}
   if(effect==='glitch'&&alpha>.12){
-   const ledJitter=ledNoise(col,row,glitchTick),rowJitter=ledNoise(row,glitchTick,31);
-   if(glitchBurst&&rowJitter>.68&&rowJitter<.9)level*=.06+ledJitter*.2;
-   else if(ledJitter>.965)level=0;
-   else if(ledJitter>.89)level*=.18+ledJitter*.35;
-   else if(glitchBurst&&ledJitter>.48)level=Math.min(1,level*(1.08+ledJitter*.34));
+   const ledJitter=ledNoise(col,row,glitchTick),rowJitter=ledNoise(row,glitchBeat,31);
+   if(glitchBurst&&rowJitter>.70&&rowJitter<.88)level*=.18+ledJitter*.24;
+   else if(ledJitter>.992)level=0;
+   else if(ledJitter>.95)level*=.42+ledJitter*.18;
+   else if(glitchBurst&&ledJitter>.72)level=Math.min(1,level*(1.04+ledJitter*.18));
   }
   const active=level>.14;
   const r=radius;
@@ -501,7 +502,7 @@ function draw(now=performance.now()){
    if(micro>.992)flicker=Math.min(1.35,flicker+.34);
    const a=Math.min(1,brightness*pulse*level*flicker);
    const sprite=getLedSprite(r,color,glow);
-   const ledSize=r*2.85;
+   const ledSize=r*2.98;
    ctx.globalAlpha=a;
    ctx.drawImage(sprite,x-ledSize/2,y-ledSize/2,ledSize,ledSize);
    ctx.globalAlpha=1;
