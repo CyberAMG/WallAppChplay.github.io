@@ -467,37 +467,22 @@ function draw(now=performance.now()){
    }
   }
  }
- // Every graphic element is first drawn into the source mask, then sampled by the LED grid.
- // This ensures scanlines, blocks and HUD marks are made from the same physical LED dots as text.
- if(glitchMode){
+ // Glitch details are drawn into the LED source mask, so every fragment becomes lit LED dots.
+ if(glitchMode&&glitchBurst){
   const seed=glitchCycle;
-  const scanY=top+((t*26)%(bottom-top));
-  mctx.save();mctx.globalAlpha=glitchBurst?.42:.10;mctx.fillStyle='#fff';
-  mctx.fillRect(left,scanY,w-16,Math.max(1,sy*.9));
-  if(glitchBurst){
-   mctx.globalAlpha=.92;
-   const y1=top+sy*(4+Math.floor(ledNoise(seed,51,2)*(rows-8)));
-   const x1=left+ledNoise(seed,52,3)*(w*.62),len1=w*(.10+ledNoise(seed,53,4)*.30);
-   mctx.fillRect(x1,y1,Math.min(len1,right-x1),sy*1.35);
-   mctx.globalAlpha=.62;
-   mctx.fillRect(x1+8,y1+sy*1.5,Math.min(len1*.72,right-x1),sy*.85);
-   // Pixel clusters are rasterized by the LED matrix, never drawn as smooth vector overlays.
-   for(let k=0;k<5;k++){
-    const bx=left+ledNoise(seed,k+61,2)*(w-34),by=top+ledNoise(seed,k+71,3)*(h-18);
-    const bw=5+ledNoise(seed,k+81,4)*22,bh=sy*(1.1+ledNoise(seed,k+91,5)*2.2);
-    mctx.globalAlpha=.38+ledNoise(seed,k+101,6)*.42;
-    mctx.fillRect(bx,by,bw,bh);
-   }
-   mctx.globalAlpha=.78;mctx.strokeStyle='#fff';mctx.lineWidth=Math.max(1,sy*1.15);mctx.lineCap='square';
-   const corner=18+ledNoise(seed,111,2)*20;
-   mctx.beginPath();
-   mctx.moveTo(left+5,top+corner);mctx.lineTo(left+5,top+5);mctx.lineTo(left+corner,top+5);
-   mctx.moveTo(right-corner,top+5);mctx.lineTo(right-5,top+5);mctx.lineTo(right-5,top+corner);
-   mctx.moveTo(left+5,bottom-corner);mctx.lineTo(left+5,bottom-5);mctx.lineTo(left+corner,bottom-5);
-   mctx.moveTo(right-corner,bottom-5);mctx.lineTo(right-5,bottom-5);mctx.lineTo(right-5,bottom-corner);
-   mctx.stroke();
-   mctx.globalAlpha=.72;const railY=bottom-sy*2,railX=left+14+ledNoise(seed,121,3)*(w*.35);
-   for(let k=0;k<7;k++)if(ledNoise(seed,k+131,4)>.24)mctx.fillRect(railX+k*7,railY,3,sy*1.1);
+  const y1=top+sy*(4+Math.floor(ledNoise(seed,51,2)*(rows-8)));
+  const x1=left+ledNoise(seed,52,3)*(w*.62),len1=w*(.08+ledNoise(seed,53,4)*.24);
+  mctx.save();mctx.fillStyle='#fff';mctx.globalAlpha=.82;
+  mctx.fillRect(x1,y1,Math.min(len1,right-x1),sy*1.15);
+  if(glitchType!==2){
+   mctx.globalAlpha=.58;
+   mctx.fillRect(Math.min(right-2,x1+8),y1+sy*1.35,Math.min(len1*.62,right-x1-8),sy*.8);
+  }
+  for(let k=0;k<7;k++){
+   const bx=left+ledNoise(seed,k+61,2)*(w-24),by=top+ledNoise(seed,k+71,3)*(h-12);
+   const bw=3+ledNoise(seed,k+81,4)*15,bh=sy*(.8+ledNoise(seed,k+91,5)*1.8);
+   mctx.globalAlpha=.32+ledNoise(seed,k+101,6)*.48;
+   mctx.fillRect(bx,by,bw,bh);
   }
   mctx.restore();
  }
