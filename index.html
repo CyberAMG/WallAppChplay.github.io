@@ -432,12 +432,17 @@ function draw(now=performance.now()){
   const safeLines=text.replace(/\r/g,'').split('\n').map(line=>line||' ');
   let lineHeight=fitted*1.08;
   const widest=()=>Math.max(1,...safeLines.map(item=>mctx.measureText(item).width));
-  const fitScale=Math.min(1,maxW/widest(),maxH/(safeLines.length*lineHeight));
-  if(fitScale<1){fitted*=fitScale;setFont();lineHeight=fitted*1.08;}
+  // A single line grows to use the available panel; multiple manual lines only shrink to fit.
+  const fitScale=safeLines.length===1
+   ?(scrollMode?maxH/lineHeight:Math.min(maxW/widest(),maxH/lineHeight))
+   :Math.min(1,maxW/widest(),maxH/(safeLines.length*lineHeight));
+  if(Math.abs(fitScale-1)>.001){fitted*=fitScale;setFont();lineHeight=fitted*1.08;}
   const totalH=lineHeight*safeLines.length;
   const baseY=(h-totalH)/2+lineHeight/2;
   const scrollWidth=Math.max(1,...safeLines.map(item=>mctx.measureText(item).width));
-  const scrollOffset=scrollMode?w-((t*(+$('speed').value*38))%(w+scrollWidth))+scrollWidth/2:0;
+  const scrollGap=w*.28;
+  const scrollDistance=w+scrollWidth+scrollGap;
+  const scrollOffset=scrollMode?w+scrollWidth/2-((t*(+$('speed').value*38))%scrollDistance):0;
   for(let i=0;i<safeLines.length;i++){
    let x=scrollMode?scrollOffset:w/2;
    if(glitchMode&&glitchBurst)x+=(ledNoise(glitchBeat,i,5)-.5)*30;
