@@ -292,7 +292,7 @@ let zoom=100, rotated=false, frames=[], currentFrame=0, frameTimer=null, recorde
 const canvas=$('ledCanvas'),ctx=canvas.getContext('2d',{alpha:false});
 const mask=document.createElement('canvas');mask.width=canvas.width;mask.height=canvas.height;
 const mctx=mask.getContext('2d',{willReadFrequently:true});
-const defaults={message:'WALL STUDIO',effect:'scroll',brightness:85,glow:70,size:5,speed:5,fontSize:140,font:'Repgam',rows:'2',duration:2};
+const defaults={message:'WALL STUDIO',effect:'scroll',brightness:85,glow:70,size:5,speed:5,fontSize:240,font:'Repgam',rows:'2',duration:2};
 function setMenu(open){zone.classList.toggle('open',open);zone.classList.remove('hover-open');}
 function syncMenu(){document.body.classList.toggle('menu-visible',zone.classList.contains('open')||zone.classList.contains('hover-open'));}
 const hoverEdge=64;
@@ -428,22 +428,8 @@ function draw(now=performance.now()){
   const maxW=w*.995,maxH=h*.985;
   const setFont=()=>{mctx.font=(family==='Repgam Italic'?'italic 400 ':'400 ')+fitted+'px "Repgam", "Rajdhani",sans-serif';};
   setFont();
-  // Preserve manual Enter breaks, then wrap long paragraphs only at word boundaries.
-  const safeLines=[];
-  const paragraphs=text.replace(/\r/g,'').split('\n');
-  for(const paragraph of paragraphs){
-   const words=paragraph.trim().split(/\s+/).filter(Boolean);
-   if(!words.length){safeLines.push(' ');continue;}
-   let line='';
-   for(const word of words){
-    const candidate=line?line+' '+word:word;
-    if(line&&mctx.measureText(candidate).width>maxW){safeLines.push(line);line=word;}
-    else line=candidate;
-   }
-   if(line)safeLines.push(line);
-  }
-  const widestWord=Math.max(1,...safeLines.map(line=>Math.max(...line.split(/\s+/).map(word=>mctx.measureText(word).width))));
-  if(widestWord>maxW){fitted*=maxW/widestWord;setFont();}
+  // Only an explicit Enter creates another line; never auto-wrap a single line.
+  const safeLines=text.replace(/\r/g,'').split('\n').map(line=>line||' ');
   let lineHeight=fitted*1.08;
   const widest=()=>Math.max(1,...safeLines.map(item=>mctx.measureText(item).width));
   const fitScale=Math.min(1,maxW/widest(),maxH/(safeLines.length*lineHeight));
