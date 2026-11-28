@@ -6,7 +6,8 @@
 <meta name="theme-color" content="#08090c">
 <title>MatrixStudio</title>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Oxanium:wght@400;500;600;700;800&family=Michroma&family=Rajdhani:wght@500;600;700&display=swap');
+@import url('https://fonts.cdnfonts.com/css/rog-lyonstype');
+@import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&display=swap');
 :root{color-scheme:dark;--bg:#08090c;--panel:#111319;--panel2:#171a22;--line:#252a35;--muted:#858b99;--white:#f4f6fb;--accent:#ff343d;--sidebar:270px}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
@@ -260,7 +261,7 @@ body.menu-visible main{filter:brightness(.65);pointer-events:none}
   <details class="av-accordion" open><summary>Text Effects</summary><div class="av-accordion-body">
    <div class="av-toggle-row"><span>Enable text effects</span><input class="av-switch" type="checkbox" id="avTextToggle" checked></div>
    <div class="field"><label for="avRows">Rows</label><select id="avRows"><option>1</option><option selected>2</option><option>3</option><option>5</option><option>6</option></select></div>
-   <div class="field"><label for="avFont">Font</label><select id="avFont"><option value="Oxanium" selected>ROG Signature · Oxanium</option><option value="Michroma">ROG Wide · Michroma</option><option value="Rajdhani">ROG Compact · Rajdhani</option><option value="Arial">Arial</option><option value="Segoe UI">Segoe UI</option><option value="Courier New">Courier New</option></select></div>
+   <div class="field"><label for="avFont">Font</label><select id="avFont"><option value="Repgam" selected>ROG Repgam</option><option value="Repgam Italic">ROG Repgam Italic</option><option value="Rajdhani">ROG Compact · Rajdhani</option><option value="Arial">Arial</option><option value="Segoe UI">Segoe UI</option><option value="Courier New">Courier New</option></select></div>
    <div class="field"><label for="avFontSize">Font size <output id="avFontSizeOut">76</output></label><input id="avFontSize" type="range" min="32" max="180" value="110"></div>
    <div class="field"><label for="speed">Scroll speed <output id="speedOut">5</output></label><input id="speed" type="range" min="1" max="10" value="5"></div>
   </div></details>
@@ -291,7 +292,7 @@ let zoom=100, rotated=false, frames=[], currentFrame=0, frameTimer=null, recorde
 const canvas=$('ledCanvas'),ctx=canvas.getContext('2d',{alpha:false});
 const mask=document.createElement('canvas');mask.width=canvas.width;mask.height=canvas.height;
 const mctx=mask.getContext('2d',{willReadFrequently:true});
-const defaults={message:'WALL STUDIO',effect:'scroll',brightness:85,glow:70,size:5,speed:5,fontSize:110,font:'Oxanium',rows:'2',duration:2};
+const defaults={message:'WALL STUDIO',effect:'scroll',brightness:85,glow:70,size:5,speed:5,fontSize:110,font:'Repgam',rows:'2',duration:2};
 function setMenu(open){zone.classList.toggle('open',open);zone.classList.remove('hover-open');}
 function syncMenu(){document.body.classList.toggle('menu-visible',zone.classList.contains('open')||zone.classList.contains('hover-open'));}
 const hoverEdge=64;
@@ -413,7 +414,7 @@ function draw(now=performance.now()){
  ctx.globalAlpha=1;ctx.fillStyle='#000';ctx.fillRect(0,0,w,h);
  mctx.clearRect(0,0,w,h);
  const text=($('message').value||' ').toUpperCase(),fontSize=+$('avFontSize').value;
- mctx.font='600 '+fontSize+'px "'+$('avFont').value+'",sans-serif';mctx.textAlign='center';mctx.textBaseline='middle';mctx.fillStyle='#fff';
+ mctx.font=($('avFont').value==='Repgam Italic'?'italic 400 ':'400 ')+fontSize+'px "Repgam", "Rajdhani",sans-serif';mctx.textAlign='center';mctx.textBaseline='middle';mctx.fillStyle='#fff';
  if(imageSource){
   const scale=Math.min(w*.78/imageSource.width,h*.68/imageSource.height);
   const iw=imageSource.width*scale,ih=imageSource.height*scale;
@@ -425,7 +426,7 @@ function draw(now=performance.now()){
   const family=$('avFont').value;
   let fitted=fontSize;
   const maxW=w*.94,maxH=h*.84;
-  const setFont=()=>{mctx.font='600 '+fitted+'px "'+family+'",sans-serif';};
+  const setFont=()=>{mctx.font=(family==='Repgam Italic'?'italic 400 ':'400 ')+fitted+'px "Repgam", "Rajdhani",sans-serif';};
   setFont();
   const words=text.trim().split(/\\s+/).filter(Boolean),lines=[];
   let line='';
