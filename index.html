@@ -261,7 +261,7 @@ body.menu-visible main{filter:brightness(.65);pointer-events:none}
    <div class="av-toggle-row"><span>Enable text effects</span><input class="av-switch" type="checkbox" id="avTextToggle" checked></div>
    <div class="field"><label for="avRows">Rows</label><select id="avRows"><option>1</option><option selected>2</option><option>3</option><option>5</option><option>6</option></select></div>
    <div class="field"><label for="avFont">Font</label><select id="avFont"><option value="Orbitron" selected>ROG Tech · Orbitron</option><option value="Rajdhani">ROG Compact · Rajdhani</option><option value="Arial">Arial</option><option value="Segoe UI">Segoe UI</option><option value="Courier New">Courier New</option></select></div>
-   <div class="field"><label for="avFontSize">Font size <output id="avFontSizeOut">76</output></label><input id="avFontSize" type="range" min="24" max="110" value="76"></div>
+   <div class="field"><label for="avFontSize">Font size <output id="avFontSizeOut">76</output></label><input id="avFontSize" type="range" min="32" max="180" value="110"></div>
    <div class="field"><label for="speed">Scroll speed <output id="speedOut">5</output></label><input id="speed" type="range" min="1" max="10" value="5"></div>
   </div></details>
   <details class="av-accordion" open><summary>LED & Animation Settings</summary><div class="av-accordion-body">
@@ -291,7 +291,7 @@ let zoom=100, rotated=false, frames=[], currentFrame=0, frameTimer=null, recorde
 const canvas=$('ledCanvas'),ctx=canvas.getContext('2d',{alpha:false});
 const mask=document.createElement('canvas');mask.width=canvas.width;mask.height=canvas.height;
 const mctx=mask.getContext('2d',{willReadFrequently:true});
-const defaults={message:'WALL STUDIO',effect:'scroll',brightness:85,glow:70,size:5,speed:5,fontSize:76,font:'Orbitron',rows:'2',duration:2};
+const defaults={message:'WALL STUDIO',effect:'scroll',brightness:85,glow:70,size:5,speed:5,fontSize:110,font:'Orbitron',rows:'2',duration:2};
 function setMenu(open){zone.classList.toggle('open',open);zone.classList.remove('hover-open');}
 function syncMenu(){document.body.classList.toggle('menu-visible',zone.classList.contains('open')||zone.classList.contains('hover-open'));}
 const hoverEdge=64;
@@ -407,9 +407,9 @@ function draw(now=performance.now()){
  const w=canvas.width,h=canvas.height,t=(now-start)/1000;
  const effect=$('effect').value,brightness=+$('brightness').value/100,glow=+$('glow').value/100,dot=+$('size').value;
  const flickerBucket=Math.floor(now/47),glitchTick=Math.floor(t*31),glitchBeat=Math.floor(t*3.7),glitchLocal=(t*3.7)%1,glitchChance=ledNoise(glitchBeat,19,7),glitchBurst=effect==='glitch'&&glitchChance>.48&&glitchLocal<(.055+ledNoise(glitchBeat,23,9)*.19);
- const cols=84,rows=28,left=28,right=w-28,top=36,bottom=h-36;
+ const cols=126,rows=56,left=20,right=w-20,top=20,bottom=h-20;
  const sx=(right-left)/(cols-1),sy=(bottom-top)/(rows-1),pitch=Math.min(sx,sy);
- const radius=Math.min(pitch*.39,2.45+dot*.16);
+ const radius=Math.min(pitch*.43,2.45+dot*.16);
  ctx.globalAlpha=1;ctx.fillStyle='#000';ctx.fillRect(0,0,w,h);
  mctx.clearRect(0,0,w,h);
  const text=($('message').value||' ').toUpperCase(),fontSize=+$('avFontSize').value;
@@ -424,7 +424,7 @@ function draw(now=performance.now()){
  }else if($('avTextToggle').checked){
   const family=$('avFont').value;
   let fitted=fontSize;
-  const maxW=w*.88,maxH=h*.70;
+  const maxW=w*.94,maxH=h*.84;
   const setFont=()=>{mctx.font='700 '+fitted+'px "'+family+'",sans-serif';};
   setFont();
   const words=text.trim().split(/\\s+/).filter(Boolean),lines=[];
