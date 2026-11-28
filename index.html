@@ -83,65 +83,6 @@ footer{border-top:1px solid #20242d;margin-top:80px;padding-top:20px;color:#646b
 @media(max-width:650px){:root{--sidebar:260px}main{padding:90px 17px 60px}.topbar{margin-bottom:30px}.hero h1{letter-spacing:-2px}.gallery{grid-template-columns:1fr 1fr;gap:9px}.wall{min-height:165px}.studio-grid{grid-template-columns:1fr}#closeMenu{display:block}}
 
 /* AniMe-inspired editor layout */
-#custom{display:none;margin:0 -10px;padding:0 10px 35px}
-#custom.active{display:block}
-.av-head{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #30343d;padding:0 0 15px;margin-bottom:15px;gap:18px}
-.av-brand{font-size:24px;font-weight:750;letter-spacing:-.8px}
-.av-brand span{color:#ff3542}
-.av-device{font-size:10px;color:#a3a9b4;letter-spacing:1.6px;margin-top:5px}
-.av-tabs{display:flex;gap:7px;align-items:center}
-.av-tab{width:42px;height:38px;border:1px solid #30343d;background:#111319;color:#aeb4c1;border-radius:3px;font-size:17px}
-.av-tab.active{color:#fff;border-color:#b8323b;box-shadow:inset 0 -2px #ff343d;background:#1a1c23}
-.av-apply{border:1px solid #8f2730;background:linear-gradient(#8f202a,#57151c);color:#fff;padding:10px 18px;border-radius:3px;font-size:11px;font-weight:800;letter-spacing:.5px}
-.av-workspace{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:13px;align-items:stretch}
-.av-left{min-width:0;display:flex;flex-direction:column;gap:10px}
-.av-toolbar{height:42px;background:#15171d;border:1px solid #2b3039;display:flex;align-items:center;gap:5px;padding:5px 8px}
-.av-tool{min-width:31px;height:29px;border:1px solid transparent;background:transparent;color:#aeb4c1;border-radius:2px;font-size:14px}
-.av-tool:hover,.av-tool.active{background:#292d36;border-color:#414753;color:#fff}
-.av-tool-sep{height:20px;border-left:1px solid #343944;margin:0 5px}
-.av-stage{position:relative;min-height:340px;display:grid;place-items:center;padding:28px;background:repeating-linear-gradient(135deg,#111318 0 2px,#15171d 2px 4px);border:1px solid #30343c;overflow:hidden}
-.av-stage:before{content:"LED MATRIX PREVIEW";position:absolute;top:12px;left:14px;color:#727987;font-size:9px;letter-spacing:1.7px}
-.av-screen{width:min(100%,850px);padding:16px;background:#07080b;border:1px solid #363a43;box-shadow:0 12px 35px #0009;transform:perspective(1100px) rotateX(1deg)}
-#ledCanvas{border:0;border-radius:0;background:#030406;image-rendering:auto}
-.av-stage-foot{position:absolute;bottom:9px;left:13px;right:13px;display:flex;justify-content:space-between;color:#747b88;font-size:9px;letter-spacing:1px}
-.av-side{background:#111318;border:1px solid #343942;min-width:0}
-.av-side-top{padding:12px 13px;border-bottom:1px solid #343942;display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:800;letter-spacing:1px}
-.av-mode-select{background:#080a0e;border:1px solid #383e49;color:#e6e8ed;padding:7px 9px;font-size:10px}
-.av-accordion{border-bottom:1px solid #333842}
-.av-accordion summary{list-style:none;cursor:pointer;padding:13px 13px;color:#e3e5eb;font-size:11px;font-weight:750;letter-spacing:.4px;display:flex;align-items:center;gap:8px}
-.av-accordion summary::-webkit-details-marker{display:none}
-.av-accordion summary:before{content:"›";font-size:17px;color:#8b929f;transform:rotate(0);transition:transform .15s}
-.av-accordion[open] summary:before{transform:rotate(90deg);color:#ff4650}
-.av-accordion[open] summary{color:#ff626a}
-.av-accordion-body{padding:0 13px 13px}
-.av-accordion .field{margin:12px 0}
-.av-accordion .field label{font-size:10px;color:#c4c8d0}
-.av-accordion input[type=text],.av-accordion select{border-radius:2px;background:#080a0e;border-color:#363c47}
-.av-accordion input[type=range]{accent-color:#e8323d}
-.av-toggle-row{display:flex;justify-content:space-between;align-items:center;font-size:10px;color:#c6cad2;padding:7px 0}
-.av-switch{appearance:none;width:33px;height:17px;border:1px solid #505663;background:#292d35;border-radius:2px;position:relative;cursor:pointer}
-.av-switch:checked{background:#9d222c;border-color:#d13a45}
-.av-switch:after{content:"";position:absolute;width:11px;height:11px;left:2px;top:2px;background:#c5c8ce;transition:left .15s}
-.av-switch:checked:after{left:18px;background:white}
-.av-library{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
-.av-preset{border:1px solid #363b45;background:#080a0e;color:#d5d8df;padding:0;cursor:pointer;text-align:center;font-size:9px}
-.av-preset-art{height:54px;background:radial-gradient(circle at 50% 50%,#ff4c55,transparent 30%),#050609;display:grid;place-items:center;color:#f4f4f4;font-size:18px}
-.av-preset span{display:block;padding:6px 2px;background:#242832}
-.av-timeline{margin-top:12px;border:1px solid #30343c;background:#12141a}
-.av-timeline-head{display:flex;align-items:center;justify-content:space-between;padding:9px 11px;border-bottom:1px solid #30343c;font-size:10px;color:#c6cad2;letter-spacing:1px}
-.av-timeline-actions{display:flex;gap:5px}
-.av-timeline-actions button{background:#20242c;border:1px solid #3b414c;color:#dce0e8;padding:5px 9px;font-size:10px}
-.av-frames{display:flex;gap:8px;padding:10px;overflow-x:auto;min-height:88px}
-.av-frame{width:92px;flex:0 0 92px;border:1px solid #383e48;background:#080a0e;padding:5px;color:#9ca3b1;font-size:9px;cursor:pointer}
-.av-frame.active{border-color:#ff414b;box-shadow:inset 0 0 0 1px #ff414b}
-.av-frame-preview{height:45px;background:radial-gradient(circle,#e6e8ed 0 2px,transparent 3px);background-size:8px 8px;background-color:#050609;margin-bottom:5px}
-.av-bottom-tools{display:flex;gap:7px;align-items:center;padding:8px 10px;border-top:1px solid #30343c;color:#8c93a0;font-size:10px}
-.av-bottom-tools button{border:0;background:transparent;color:#d5d8df;font-size:15px}
-@media(max-width:1000px){.av-workspace{grid-template-columns:1fr}.av-side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.av-side-top{grid-column:1/-1}.av-accordion{border-right:1px solid #30343c}}
-@media(max-width:650px){#custom{margin:0;padding:0}.av-head{align-items:flex-start;flex-direction:column}.av-tabs{width:100%}.av-tab{flex:1}.av-stage{min-height:230px;padding:12px}.av-side{display:block}.av-screen{padding:6px}.av-apply{width:100%}}
-
-
-/* AniMe-inspired editor layout */
 #custom{display:none;margin:0 -10px;padding:0 10px 35px}#custom.active{display:block}
 .av-head{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #30343d;padding:0 0 15px;margin-bottom:15px;gap:18px}.av-brand{font-size:24px;font-weight:750;letter-spacing:-.8px}.av-brand span{color:#ff3542}.av-device{font-size:10px;color:#a3a9b4;letter-spacing:1.6px;margin-top:5px}.av-tabs{display:flex;gap:7px;align-items:center}.av-tab{width:42px;height:38px;border:1px solid #30343d;background:#111319;color:#aeb4c1;border-radius:3px;font-size:17px}.av-tab.active{color:#fff;border-color:#b8323b;box-shadow:inset 0 -2px #ff343d;background:#1a1c23}.av-apply{border:1px solid #8f2730;background:linear-gradient(#8f202a,#57151c);color:#fff;padding:10px 18px;border-radius:3px;font-size:11px;font-weight:800;letter-spacing:.5px}
 .av-workspace{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:13px;align-items:stretch}.av-left{min-width:0;display:flex;flex-direction:column;gap:10px}.av-toolbar{height:42px;background:#15171d;border:1px solid #2b3039;display:flex;align-items:center;gap:5px;padding:5px 8px}.av-tool{min-width:31px;height:29px;border:1px solid transparent;background:transparent;color:#aeb4c1;border-radius:2px;font-size:14px}.av-tool:hover,.av-tool.active{background:#292d36;border-color:#414753;color:#fff}.av-tool-sep{height:20px;border-left:1px solid #343944;margin:0 5px}.av-stage{position:relative;min-height:340px;display:grid;place-items:center;padding:28px;background:repeating-linear-gradient(135deg,#111318 0 2px,#15171d 2px 4px);border:1px solid #30343c;overflow:hidden}.av-stage:before{content:"LED MATRIX PREVIEW";position:absolute;top:12px;left:14px;color:#727987;font-size:9px;letter-spacing:1.7px}.av-screen{width:min(100%,850px);padding:16px;background:#07080b;border:1px solid #363a43;box-shadow:0 12px 35px #0009;transform:perspective(1100px) rotateX(1deg)}#ledCanvas{border:0;border-radius:0;background:#030406;image-rendering:auto}.av-stage-foot{position:absolute;bottom:9px;left:13px;right:13px;display:flex;justify-content:space-between;color:#747b88;font-size:9px;letter-spacing:1px}
@@ -187,7 +128,7 @@ footer{border-top:1px solid #20242d;margin-top:80px;padding-top:20px;color:#646b
 </section>
 <section id="custom">
 <div class="av-head">
- <div><div class="av-brand">AniMe <span>Studio</span></div><div class="av-device">WALL CREATIVE LAB &nbsp; / &nbsp; MATRIX DISPLAY EDITOR</div></div>
+ <div><div class="av-brand">WALL <span>MATRIX</span></div><div class="av-device">WALL CREATIVE LAB &nbsp; / &nbsp; MATRIX DISPLAY EDITOR</div></div>
  <div class="av-tabs" role="tablist" aria-label="Editor modes">
   <button class="av-tab active" title="Animation mode" data-av-mode="animation">▧</button><button class="av-tab" title="Text effects" data-av-mode="text">≋</button><button class="av-tab" title="Audio mode" data-av-mode="audio">♫</button><button class="av-tab" title="System settings" data-av-mode="system">⚙</button>
  </div>
@@ -200,7 +141,7 @@ footer{border-top:1px solid #20242d;margin-top:80px;padding-top:20px;color:#646b
    <button class="av-tool" id="avZoomOut" title="Zoom out">−</button><button class="av-tool" id="avZoomIn" title="Zoom in">＋</button><span class="av-tool-sep"></span>
    <button class="av-tool" id="avUndo" title="Undo">↶</button><button class="av-tool" id="avRedo" title="Redo">↷</button><button class="av-tool" id="avRotate" title="Rotate">⟳</button><span class="av-tool-sep"></span>
    <label style="font-size:10px;color:#9da4b2;display:flex;align-items:center;gap:5px"><input type="checkbox" id="avOverlay" checked> LED overlay</label>
-   <span style="flex:1"></span><button class="av-tool" id="avUndo" title="Undo">↶</button><button class="av-tool" id="avRedo" title="Redo">↷</button><button class="av-tool" id="avReset" title="Reset">⟲</button><button class="av-tool" id="avExportPng" title="Export PNG">↓ PNG</button><button class="av-tool" id="avRecord" title="Record WebM">● REC</button>
+   <span style="flex:1"></span><button class="av-tool" id="avReset" title="Reset">⟲</button><button class="av-tool" id="avExportPng" title="Export PNG">↓ PNG</button><button class="av-tool" id="avRecord" title="Record WebM">● REC</button>
   </div>
   <div class="av-stage"><div class="av-screen"><canvas id="ledCanvas" width="960" height="420"></canvas></div><div class="av-stage-foot"><span>WALL MATRIX DISPLAY</span><span id="avZoomLabel">100%</span></div></div>
   <div class="av-timeline">
@@ -273,7 +214,7 @@ function showHome(){
 function showCustom(){
  home.style.display='none';custom.classList.add('active');
  document.querySelectorAll('.nav-link').forEach(x=>x.classList.remove('active'));
- $('customLink').classList.add('active');setMenu(false);syncMenu();draw();
+ $('customLink').classList.add('active');setMenu(false);syncMenu();draw();saveFrame();
 }
 $('customLink').addEventListener('click',showCustom);
 $('startCreate').addEventListener('click',showCustom);
@@ -351,7 +292,11 @@ function draw(now=performance.now()){
  mctx.textAlign='left';mctx.textBaseline='middle';mctx.fillStyle='#fff';
  if(imageSource){
   const scale=Math.min(w*.82/imageSource.width,h*.78/imageSource.height);
-  mctx.drawImage(imageSource,(w-imageSource.width*scale)/2,(h-imageSource.height*scale)/2,imageSource.width*scale,imageSource.height*scale);
+  const imageW=imageSource.width*scale,imageH=imageSource.height*scale;
+  let imageX=(w-imageW)/2;
+  if(effect==='scroll')imageX=w-((t*(+$('speed').value*55))%(w+imageW));
+  if(effect==='glitch'&&Math.floor(t*12)%13===0)imageX+=(Math.random()-.5)*32;
+  mctx.drawImage(imageSource,imageX,(h-imageH)/2,imageW,imageH);
  }else{
   const textWidth=mctx.measureText(text).width;
   let x=(w-textWidth)/2;
