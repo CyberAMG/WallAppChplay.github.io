@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#08090c">
-<title>WALL — Wallpaper Studio</title>
+<title>MatrixStudio</title>
 <style>
 :root{color-scheme:dark;--bg:#08090c;--panel:#111319;--panel2:#171a22;--line:#252a35;--muted:#858b99;--white:#f4f6fb;--accent:#ff343d;--sidebar:270px}
 *{box-sizing:border-box}
@@ -132,7 +132,7 @@ footer{border-top:1px solid #20242d;margin-top:80px;padding-top:20px;color:#646b
  <div class="av-tabs" role="tablist" aria-label="Editor modes">
   <button class="av-tab active" title="Animation mode" data-av-mode="animation">▧</button><button class="av-tab" title="Text effects" data-av-mode="text">≋</button><button class="av-tab" title="Waveform mode" data-av-mode="audio">♫</button><button class="av-tab" title="System settings" data-av-mode="system">⚙</button>
  </div>
- <button class="av-apply" id="applyEffect">APPLY EFFECT</button>
+ <button class="av-apply" id="applyEffect" aria-live="polite">LIVE PREVIEW · ON</button>
 </div>
 <div class="av-workspace">
  <div class="av-left">
@@ -151,7 +151,7 @@ footer{border-top:1px solid #20242d;margin-top:80px;padding-top:20px;color:#646b
   </div>
  </div>
  <aside class="av-side">
-  <div class="av-side-top"><span id="avSettingsTitle">ANIMATION SETTINGS</span><select class="av-mode-select" id="effect"><option value="scroll">Animation Mode</option><option value="pulse">Pulse</option><option value="glitch">Glitch</option><option value="wave">Wave</option><option value="static">Static</option></select></div>
+  <div class="av-side-top"><span id="avSettingsTitle">ANIMATION SETTINGS</span><select class="av-mode-select" id="effect"><option value="scroll">Animation Mode</option><option value="pulse">Pulse</option><option value="glitch">Glitch</option><option value="wave">Wave</option><option value="static">Static</option><option value="breathe">Breathe</option><option value="spectrum">Spectrum</option><option value="spark">Spark</option><option value="scan">Scanline</option></select></div>
   <details class="av-accordion" open><summary>Content Library</summary><div class="av-accordion-body">
    <div style="font-size:9px;color:#7f8795;margin:2px 0 10px">CHOOSE A STARTING PRESET</div>
    <div class="av-library">
@@ -276,17 +276,17 @@ function checkpoint(){
  historyIndex=history.length-1;
 }
 let history=[],historyIndex=-1;
-function change(){draw();if(frames.length)saveFrame(false,false);}
+function change(){draw();if(frames.length)saveFrame(false,false);$('applyEffect').textContent='LIVE PREVIEW · ON';}
 function hexRgb(hex){const n=parseInt(hex.slice(1),16);return[(n>>16)&255,(n>>8)&255,n&255];}
 function draw(now=performance.now()){
  cancelAnimationFrame(raf);raf=0;
  if(!custom.classList.contains('active'))return;
  const w=canvas.width,h=canvas.height,t=(now-start)/1000;
  const effect=$('effect').value,brightness=+$('brightness').value/100,glow=+$('glow').value/100,dot=+$('size').value;
- ctx.fillStyle='#030406';ctx.fillRect(0,0,w,h);mctx.clearRect(0,0,w,h);
  const rows=Math.max(7,Math.min(42,(+$('avRows').value||2)*7));
- const cols=48, left=30,right=w-30,top=28,bottom=h-28;
+ const cols=64,left=28,right=w-28,top=34,bottom=h-34;
  const xStep=(right-left)/(cols-1),yStep=(bottom-top)/(rows-1);
+ ctx.fillStyle='#020307';ctx.fillRect(0,0,w,h);mctx.clearRect(0,0,w,h);
  const text=($('message').value||' ').toUpperCase();
  const fontSize=+$('avFontSize').value;
  mctx.font='800 '+fontSize+'px "'+$('avFont').value+'",sans-serif';
@@ -303,48 +303,72 @@ function draw(now=performance.now()){
   let x=(w-textWidth)/2;
   if(effect==='scroll')x=w-((t*(+$('speed').value*55))%(w+textWidth));
   if(effect==='glitch'&&Math.floor(t*12)%13===0)x+=(Math.random()-.5)*32;
-  const y=h/2;
-  if($('avTextToggle').checked)mctx.fillText(text,x,y);
+  if($('avTextToggle').checked)mctx.fillText(text,x,h/2);
  }
  const pixels=mctx.getImageData(0,0,w,h).data;
- const rgb=hexRgb(color);
- const pulse=effect==='pulse'?.58+.42*(.5+.5*Math.sin(t*3.4)):1;
+ const base=hexRgb(color),overlay=$('avOverlay').checked;
+ const pulse=effect==='pulse'?.42+.58*(.5+.5*Math.sin(t*3.4)):effect==='breathe'?.18+.82*(.5+.5*Math.sin(t*1.7)):1;
  for(let row=0;row<rows;row++){
   for(let col=0;col<cols;col++){
    const px=left+col*xStep,py=top+row*yStep;
-   const sampleY=effect==='wave'?py+Math.sin(col*.24+t*3.2)*14:py;
+   const sampleY=effect==='wave'?py+Math.sin(col*.19+t*3.2)*17:py;
    const ix=Math.max(0,Math.min(w-1,Math.round(px))),iy=Math.max(0,Math.min(h-1,Math.round(sampleY)));
    const alpha=pixels[(iy*w+ix)*4+3]/255;
-   const active=alpha>.16;
-   const jitter=effect==='glitch'&&active&&Math.random()<.035;
-   if(active||$('avOverlay').checked){
-    const radius=active?dot:Math.max(1,dot*.42);
-    const a=active?brightness*pulse*alpha:.14;
+   let active=alpha>.16;
+   let level=active?alpha:0;
+   if(effect==='spectrum'&&active){
+    const hue=(col/cols*300+t*90)%360;
+    const rgbColor=hslToRgb(hue/360,.95,.58);base[0]=rgbColor[0];base[1]=rgbColor[1];base[2]=rgbColor[2];
+   }
+   if(effect==='spark'&&active&&Math.sin(t*8+col*2.1+row*1.7)>.72)level*=.18;
+   if(effect==='scan'&&active){
+    const scan=(Math.sin(t*2.5)*.5+.5)*rows;
+    level*=Math.max(.28,1-Math.abs(row-scan)*.18);
+   }
+   if(effect==='glitch'&&active&&Math.random()<.035)level*=Math.random()*.25;
+   if(active||overlay){
+    const radius=active?dot:Math.max(1.25,dot*.48);
+    const a=active?Math.min(1,brightness*pulse*level):.22;
+    // Dark socket and machined outer bezel.
+    ctx.beginPath();ctx.fillStyle='#05070b';ctx.arc(px,py,radius+2.7,0,Math.PI*2);ctx.fill();
+    ctx.beginPath();ctx.strokeStyle=active?'rgba(110,120,140,.42)':'rgba(90,101,121,.24)';ctx.lineWidth=1;ctx.arc(px,py,radius+1.8,0,Math.PI*2);ctx.stroke();
+    const well=ctx.createRadialGradient(px-radius*.25,py-radius*.3,.1,px,py,radius+1.8);
+    well.addColorStop(0,'#27303b');well.addColorStop(.72,'#10151d');well.addColorStop(1,'#05070b');
+    ctx.beginPath();ctx.fillStyle=well;ctx.arc(px,py,radius+1.25,0,Math.PI*2);ctx.fill();
     if(active){
-     ctx.beginPath();ctx.fillStyle='#080b11';ctx.arc(px,py,radius+1.8,0,Math.PI*2);ctx.fill();
+     const rgb=base;
      if(glow>0){
-      const bloom=ctx.createRadialGradient(px,py,radius*.35,px,py,radius*(2.2+glow*1.8));
-      bloom.addColorStop(0,'rgba('+rgb.join(',')+','+(a*.24*glow)+')');
+      const bloom=ctx.createRadialGradient(px,py,radius*.25,px,py,radius*(2.8+glow*3.2));
+      bloom.addColorStop(0,'rgba('+rgb.join(',')+','+(a*.36*glow)+')');
+      bloom.addColorStop(.42,'rgba('+rgb.join(',')+','+(a*.13*glow)+')');
       bloom.addColorStop(1,'rgba('+rgb.join(',')+',0)');
-      ctx.beginPath();ctx.fillStyle=bloom;ctx.arc(px,py,radius*(2.2+glow*1.8),0,Math.PI*2);ctx.fill();
+      ctx.beginPath();ctx.fillStyle=bloom;ctx.arc(px,py,radius*(2.8+glow*3.2),0,Math.PI*2);ctx.fill();
      }
-     const lens=ctx.createRadialGradient(px-radius*.32,py-radius*.38,.2,px,py,radius*1.35);
-     lens.addColorStop(0,'rgba(255,255,255,'+(a*.95)+')');
-     lens.addColorStop(.22,'rgba('+rgb.join(',')+','+a+')');
-     lens.addColorStop(.72,'rgba('+rgb.join(',')+','+(a*.88)+')');
-     lens.addColorStop(1,'rgba('+Math.round(rgb[0]*.32)+','+Math.round(rgb[1]*.32)+','+Math.round(rgb[2]*.32)+','+(a*.9)+')');
-     ctx.beginPath();ctx.fillStyle=lens;ctx.arc(px+(jitter?(Math.random()-.5)*8:0),py,radius,0,Math.PI*2);ctx.fill();
-     ctx.beginPath();ctx.fillStyle='rgba(255,255,255,'+(a*.42)+')';ctx.arc(px-radius*.27,py-radius*.3,Math.max(.55,radius*.2),0,Math.PI*2);ctx.fill();
+     const lens=ctx.createRadialGradient(px-radius*.34,py-radius*.42,.1,px,py,radius*1.25);
+     lens.addColorStop(0,'rgba(255,255,255,'+(a*.98)+')');
+     lens.addColorStop(.16,'rgba('+rgb.join(',')+','+(a*.98)+')');
+     lens.addColorStop(.55,'rgba('+rgb.join(',')+','+(a*.92)+')');
+     lens.addColorStop(.84,'rgba('+Math.round(rgb[0]*.62)+','+Math.round(rgb[1]*.62)+','+Math.round(rgb[2]*.62)+','+(a*.9)+')');
+     lens.addColorStop(1,'rgba(7,10,16,.98)');
+     ctx.beginPath();ctx.fillStyle=lens;ctx.arc(px,py,radius,0,Math.PI*2);ctx.fill();
+     // Glass reflection and tiny specular highlight.
+     ctx.beginPath();ctx.fillStyle='rgba(255,255,255,'+(a*.72)+')';ctx.ellipse(px-radius*.28,py-radius*.34,Math.max(.65,radius*.25),Math.max(.45,radius*.13),-.55,0,Math.PI*2);ctx.fill();
+     ctx.beginPath();ctx.strokeStyle='rgba(255,255,255,'+(a*.22)+')';ctx.lineWidth=.65;ctx.arc(px,py,radius*.78,Math.PI*1.08,Math.PI*1.78);ctx.stroke();
     }else{
-     const off=ctx.createRadialGradient(px-radius*.25,py-radius*.3,.1,px,py,radius*1.4);
-     off.addColorStop(0,'rgba(104,115,135,.22)');off.addColorStop(1,'rgba(30,36,48,.42)');
-     ctx.beginPath();ctx.fillStyle=off;ctx.arc(px,py,radius,0,Math.PI*2);ctx.fill();
-     ctx.beginPath();ctx.strokeStyle='rgba(120,132,153,.12)';ctx.lineWidth=.7;ctx.arc(px,py,radius+.6,0,Math.PI*2);ctx.stroke();
+     const glass=ctx.createRadialGradient(px-radius*.3,py-radius*.35,.1,px,py,radius*1.3);
+     glass.addColorStop(0,'rgba(119,135,157,.27)');glass.addColorStop(.5,'rgba(56,66,82,.18)');glass.addColorStop(1,'rgba(12,16,24,.95)');
+     ctx.beginPath();ctx.fillStyle=glass;ctx.arc(px,py,radius,0,Math.PI*2);ctx.fill();
+     ctx.beginPath();ctx.strokeStyle='rgba(170,184,205,.12)';ctx.lineWidth=.6;ctx.arc(px,py,radius*.72,Math.PI*1.12,Math.PI*1.8);ctx.stroke();
     }
    }
   }
  }
- if(effect!=='static'||effect==='glitch')raf=requestAnimationFrame(draw);
+ if(['scroll','pulse','glitch','wave','breathe','spectrum','spark','scan'].includes(effect))raf=requestAnimationFrame(draw);
+}
+function hslToRgb(h,s,l){
+ const hue2rgb=(p,q,t)=>{if(t<0)t+=1;if(t>1)t-=1;if(t<1/6)return p+(q-p)*6*t;if(t<1/2)return q;if(t<2/3)return p+(q-p)*(2/3-t)*6;return p;};
+ const q=l<.5?l*(1+s):l+s-l*s,p=2*l-q;
+ return [Math.round(hue2rgb(p,q,h+1/3)*255),Math.round(hue2rgb(p,q,h)*255),Math.round(hue2rgb(p,q,h-1/3)*255)];
 }
 function downloadBlob(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);}
 function exportPng(){draw();canvas.toBlob(blob=>{if(blob)downloadBlob(blob,'WALL-Matrix.png');},'image/png');}
@@ -354,7 +378,7 @@ $('avUndo').addEventListener('click',()=>{if(historyIndex>0){historyIndex--;appl
 $('avRedo').addEventListener('click',()=>{if(historyIndex<history.length-1){historyIndex++;applyState(history[historyIndex]);saveFrame();}});
 ['message','effect','brightness','glow','size','speed','avFontSize','avFont','avRows','avTextToggle'].forEach(id=>{
  $(id).addEventListener('input',()=>{updateOutputs();change();});
- $(id).addEventListener('change',()=>{checkpoint();saveFrame(true);});
+ $(id).addEventListener('change',()=>{updateOutputs();draw();checkpoint();saveFrame(true);});
 });
 $('avDuration').addEventListener('input',()=>{updateOutputs();if(frames.length){frames[currentFrame].duration=+$('avDuration').value;renderFrames();}});
 $('avDuration').addEventListener('change',checkpoint);
@@ -387,7 +411,7 @@ document.querySelectorAll('[data-av-mode]').forEach(b=>b.addEventListener('click
  if(mode==='system')$('effect').value='static';
  change();
 }));
-$('applyEffect').addEventListener('click',()=>{start=performance.now();draw();$('applyEffect').textContent='APPLIED ✓';setTimeout(()=>$('applyEffect').textContent='APPLY EFFECT',1000);});
+$('applyEffect').addEventListener('click',()=>{draw();$('applyEffect').textContent='LIVE PREVIEW · ON';});
 function stopFramePlayback(){if(frameTimer){clearTimeout(frameTimer);frameTimer=null;}$('avPlay').textContent='▶';}
 function playFrames(){
  if(frameTimer){stopFramePlayback();return;}
