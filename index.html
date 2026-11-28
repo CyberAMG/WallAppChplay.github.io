@@ -407,7 +407,7 @@ function draw(now=performance.now()){
  if(!custom.classList.contains('active'))return;
  const w=canvas.width,h=canvas.height,t=(now-start)/1000;
  const effect=$('effect').value,scrollMode=effect==='scroll'||effect==='scroll-glitch',glitchMode=effect==='glitch'||effect==='scroll-glitch',brightness=+$('brightness').value/100,glow=+$('glow').value/100,dot=+$('size').value;
- const flickerBucket=Math.floor(now/82),glitchCycle=Math.floor(t/1.45),glitchLocal=(t/1.45)%1,glitchSeed=ledNoise(glitchCycle,19,7),glitchStart=.07+ledNoise(glitchCycle,23,9)*.36,glitchLength=.12+ledNoise(glitchCycle,29,5)*.15,glitchBurst=glitchMode&&glitchSeed>.10&&glitchLocal>glitchStart&&glitchLocal<glitchStart+glitchLength,glitchType=Math.floor(ledNoise(glitchCycle,31,4)*4),glitchTick=Math.floor(t*8),glitchBeat=glitchCycle;
+ const flickerBucket=Math.floor(now/82),glitchCycle=Math.floor(t/1.45),glitchLocal=(t/1.45)%1,glitchSeed=ledNoise(glitchCycle,19,7),glitchRoll=ledNoise(glitchCycle,37,11),glitchPower=glitchRoll>.91?2.45:glitchRoll>.76?1.55:1,glitchQuick=glitchRoll>.83&&glitchRoll<=.91,glitchStart=.07+ledNoise(glitchCycle,23,9)*.36,glitchLength=glitchQuick?.035+ledNoise(glitchCycle,39,5)*.045:(.12+ledNoise(glitchCycle,29,5)*.15)*(glitchPower>2?1.12:1),glitchBurst=glitchMode&&glitchSeed>.10&&glitchLocal>glitchStart&&glitchLocal<glitchStart+glitchLength,glitchType=Math.floor(ledNoise(glitchCycle,31,4)*4),glitchTick=Math.floor(t*8),glitchBeat=glitchCycle;
  const cols=184,rows=80,left=8,right=w-8,top=8,bottom=h-8;
  const sx=(right-left)/(cols-1),sy=(bottom-top)/(rows-1),pitch=Math.min(sx,sy);
  const radius=Math.min(pitch*.48,2.9+dot*.2);
@@ -471,15 +471,15 @@ function draw(now=performance.now()){
   const seed=glitchCycle;
   const y1=top+sy*(4+Math.floor(ledNoise(seed,51,2)*(rows-8)));
   const x1=left+ledNoise(seed,52,3)*(w*.62),len1=w*(.08+ledNoise(seed,53,4)*.24);
-  mctx.save();mctx.fillStyle='#fff';mctx.globalAlpha=.82;
+  mctx.save();mctx.fillStyle='#fff';mctx.globalAlpha=Math.min(1,.82+(glitchPower-1)*.12);
   mctx.fillRect(x1,y1,Math.min(len1,right-x1),sy*1.15);
   if(glitchType!==2){
    mctx.globalAlpha=.58;
    mctx.fillRect(Math.min(right-2,x1+8),y1+sy*1.35,Math.min(len1*.62,right-x1-8),sy*.8);
   }
-  for(let k=0;k<7;k++){
+  for(let k=0;k<(glitchPower>2?12:glitchPower>1?9:7);k++){
    const bx=left+ledNoise(seed,k+61,2)*(w-24),by=top+ledNoise(seed,k+71,3)*(h-12);
-   const bw=3+ledNoise(seed,k+81,4)*15,bh=sy*(.8+ledNoise(seed,k+91,5)*1.8);
+   const bw=(3+ledNoise(seed,k+81,4)*15)*glitchPower,bh=sy*(.8+ledNoise(seed,k+91,5)*1.8)*Math.min(1.5,glitchPower);
    mctx.globalAlpha=.32+ledNoise(seed,k+101,6)*.48;
    mctx.fillRect(bx,by,bw,bh);
   }
@@ -501,13 +501,13 @@ function draw(now=performance.now()){
   const rowNoise=ledNoise(row,glitchBeat,13);
   // Cyberpunk signal tearing: grouped scan slices and short pixel displacement.
   if(glitchBurst&&glitchType===0&&Math.abs(row-(9+Math.floor(ledNoise(glitchCycle,4,2)*(rows-18))))<2.2){
-   sampleX+=(ledNoise(row,glitchCycle,17)>.5?1:-1)*(8+ledNoise(row,glitchCycle,21)*24);
+   sampleX+=(ledNoise(row,glitchCycle,17)>.5?1:-1)*((8+ledNoise(row,glitchCycle,21)*24)*glitchPower);
   }else if(glitchBurst&&glitchType===1&&row>rows*.22&&row<rows*.78&&rowNoise>.64&&rowNoise<.83){
-   sampleX+=(ledNoise(row,glitchCycle,17)>.5?1:-1)*(10+ledNoise(row,glitchCycle,21)*16);
+   sampleX+=(ledNoise(row,glitchCycle,17)>.5?1:-1)*((10+ledNoise(row,glitchCycle,21)*16)*glitchPower);
   }else if(glitchBurst&&glitchType===2&&rowNoise>.78&&rowNoise<.91){
-   sampleY+=(ledNoise(row,glitchCycle,4)>.5?1:-1)*sy*1.8;
+   sampleY+=(ledNoise(row,glitchCycle,4)>.5?1:-1)*sy*1.8*glitchPower;
   }else if(glitchBurst&&glitchType===3&&rowNoise>.69&&rowNoise<.75){
-   sampleX+=(ledNoise(row,glitchCycle,17)>.5?1:-1)*18;
+   sampleX+=(ledNoise(row,glitchCycle,17)>.5?1:-1)*(18*glitchPower);
   }
   const ix=Math.max(0,Math.min(w-1,Math.round(sampleX))),iy=Math.max(0,Math.min(h-1,Math.round(sampleY)));
   const alpha=pixels[(iy*w+ix)*4+3]/255;
