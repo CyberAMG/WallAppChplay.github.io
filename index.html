@@ -251,10 +251,11 @@ function applyState(st){
  document.querySelectorAll('.swatch').forEach(b=>b.classList.toggle('selected',b.dataset.color===color));
  updateOutputs();start=performance.now();draw();
 }
-function saveFrame(){
- if(!frames.length){frames=[{...readState(),thumb:canvas.toDataURL('image/png')}];currentFrame=0;}
- else frames[currentFrame]={...readState(),thumb:canvas.toDataURL('image/png')};
- renderFrames();
+function saveFrame(updateThumb=true,updateList=true){
+ const old=frames[currentFrame]||{};
+ const next={...readState(),thumb:updateThumb?canvas.toDataURL('image/png'):(old.thumb||'')};
+ if(!frames.length){frames=[next];currentFrame=0;}else frames[currentFrame]=next;
+ if(updateList)renderFrames();
 }
 function renderFrames(){
  const holder=$('avFrames');holder.innerHTML='';
@@ -275,7 +276,7 @@ function checkpoint(){
  historyIndex=history.length-1;
 }
 let history=[],historyIndex=-1;
-function change(){draw();if(frames.length)saveFrame();}
+function change(){draw();if(frames.length)saveFrame(false,false);}
 function hexRgb(hex){const n=parseInt(hex.slice(1),16);return[(n>>16)&255,(n>>8)&255,n&255];}
 function draw(now=performance.now()){
  cancelAnimationFrame(raf);raf=0;
@@ -351,9 +352,9 @@ $('avExportPng').addEventListener('click',exportPng);
 $('avReset').addEventListener('click',()=>{applyState({...defaults,color:'#f4f4f4',imageSource:null});imageSource=null;saveFrame();checkpoint();});
 $('avUndo').addEventListener('click',()=>{if(historyIndex>0){historyIndex--;applyState(history[historyIndex]);saveFrame();}});
 $('avRedo').addEventListener('click',()=>{if(historyIndex<history.length-1){historyIndex++;applyState(history[historyIndex]);saveFrame();}});
-['message','effect','brightness','glow','size','speed','avFontSize','avFont','avRows'].forEach(id=>{
+['message','effect','brightness','glow','size','speed','avFontSize','avFont','avRows','avTextToggle'].forEach(id=>{
  $(id).addEventListener('input',()=>{updateOutputs();change();});
- $(id).addEventListener('change',()=>{checkpoint();});
+ $(id).addEventListener('change',()=>{checkpoint();saveFrame(true);});
 });
 $('avDuration').addEventListener('input',()=>{updateOutputs();if(frames.length){frames[currentFrame].duration=+$('avDuration').value;renderFrames();}});
 $('avDuration').addEventListener('change',checkpoint);
