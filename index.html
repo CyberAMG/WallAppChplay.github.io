@@ -383,7 +383,7 @@ function draw(now=performance.now()){
  if(!custom.classList.contains('active'))return;
  const w=canvas.width,h=canvas.height,t=(now-start)/1000;
  const effect=$('effect').value,brightness=+$('brightness').value/100,glow=+$('glow').value/100,dot=+$('size').value;
- const flickerBucket=Math.floor(now/58),glitchPhase=t%1.72,glitchBurst=effect==='glitch'&&glitchPhase<.27,glitchTick=Math.floor(t*25);
+ const flickerBucket=Math.floor(now/47),glitchTick=Math.floor(t*31),glitchBeat=Math.floor(t*3.7),glitchLocal=(t*3.7)%1,glitchChance=ledNoise(glitchBeat,19,7),glitchBurst=effect==='glitch'&&glitchChance>.48&&glitchLocal<(.055+ledNoise(glitchBeat,23,9)*.19);
  const cols=84,rows=28,left=28,right=w-28,top=36,bottom=h-36;
  const sx=(right-left)/(cols-1),sy=(bottom-top)/(rows-1),pitch=Math.min(sx,sy);
  const radius=Math.min(pitch*.44,2.75+dot*.29);
@@ -406,7 +406,7 @@ function draw(now=performance.now()){
   }
   socketKey=key;
  }
- ctx.drawImage(socketLayer,0,0);
+ ctx.fillStyle='#000';ctx.fillRect(0,0,w,h);
  mctx.clearRect(0,0,w,h);
  const text=($('message').value||' ').toUpperCase(),fontSize=+$('avFontSize').value;
  mctx.font='800 '+fontSize+'px "'+$('avFont').value+'",sans-serif';mctx.textAlign='center';mctx.textBaseline='middle';mctx.fillStyle='#fff';
@@ -440,12 +440,19 @@ function draw(now=performance.now()){
   let sampleY=y;
   if(effect==='wave')sampleY=y+Math.sin(col*.105-t*1.6)*7;
   let sampleX=x;
-  if(glitchBurst){const rowSeed=ledNoise(7,row,Math.floor(t*13));if(rowSeed>.57&&rowSeed<.78)sampleX+=(rowSeed>.68?1:-1)*(12+rowSeed*34);}
+  const rowNoise=ledNoise(row,glitchTick,Math.floor(t*8));
+  if(effect==='glitch'&&rowNoise>.79&&rowNoise<.94){sampleX+=(rowNoise>.865?1:-1)*(4+rowNoise*25);sampleY+=(ledNoise(row,glitchTick,4)-.5)*5;}
   const ix=Math.max(0,Math.min(w-1,Math.round(sampleX))),iy=Math.max(0,Math.min(h-1,Math.round(sampleY)));
   const alpha=pixels[(iy*w+ix)*4+3]/255;
   let level=alpha;
   if(effect==='scan'&&alpha>.12){const scan=(t*18)%(h+60)-30;level*=.48+.52*Math.max(0,1-Math.abs(y-scan)/55);}
-  if(glitchBurst&&alpha>.12){const flash=glitchTick%5;if(flash===0||flash===3)level*=.08;else if(row%7===Math.floor(glitchTick/2)%7)level*=.12;else if(row%4===1)level=Math.min(1,level*1.42);if(ledNoise(col,row,glitchTick)>.986)level=0;}
+  if(effect==='glitch'&&alpha>.12){
+   const ledJitter=ledNoise(col,row,glitchTick),rowJitter=ledNoise(row,glitchTick,31);
+   if(glitchBurst&&rowJitter>.68&&rowJitter<.9)level*=.06+ledJitter*.2;
+   else if(ledJitter>.965)level=0;
+   else if(ledJitter>.89)level*=.18+ledJitter*.35;
+   else if(glitchBurst&&ledJitter>.48)level=Math.min(1,level*(1.08+ledJitter*.34));
+  }
   const active=level>.14;
   const r=radius;
   // Socket and inactive lens are cached in socketLayer; only active LEDs are painted per frame.
@@ -472,18 +479,7 @@ function draw(now=performance.now()){
    ctx.beginPath();ctx.fillStyle='rgba(255,255,255,'+(a*.66)+')';ctx.ellipse(x-r*.28,y-r*.34,r*.23,Math.max(.35,r*.095),-.5,0,Math.PI*2);ctx.fill();
    ctx.beginPath();ctx.strokeStyle='rgba(255,255,255,'+(a*.18)+')';ctx.lineWidth=.55;ctx.arc(x,y,r*.78,Math.PI*1.12,Math.PI*1.78);ctx.stroke();
   }
-  if(overlay){
-   // Physical LED overlay: an individual lens rim and tiny specular point for every pixel.
-   ctx.beginPath();
-   ctx.strokeStyle=active?'rgba(235,242,255,.34)':'rgba(145,158,178,.24)';
-   ctx.lineWidth=.65;
-   ctx.arc(x,y,r+1.05,0,Math.PI*2);
-   ctx.stroke();
-   ctx.beginPath();
-   ctx.fillStyle=active?'rgba(255,255,255,.34)':'rgba(180,192,208,.13)';
-   ctx.arc(x-r*.22,y-r*.25,Math.max(.35,r*.12),0,Math.PI*2);
-   ctx.fill();
-  }
+
  }
  raf=requestAnimationFrame(draw);
 }
