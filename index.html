@@ -60,7 +60,7 @@
 </head>
 <body>
 <div class="app" id="app">
-<div class="edge" id="edge"></div>
+<button class="edge" id="edge" type="button" aria-label="Toggle navigation menu"></button>
 <aside class="sidebar" id="sidebar">
   <button class="sidebar-close" id="sidebar-close" aria-label="Close menu">×</button><div class="brand"><div class="brand-mark">W</div><div>WALL<div class="sub">WALLPAPER STUDIO</div></div></div>
   <div class="nav-label">LIBRARY</div>
@@ -120,10 +120,10 @@
 <script>
 (()=>{const app=document.getElementById('app'),sidebar=document.getElementById('sidebar'),edge=document.getElementById('edge');let closeTimer;
 const open=()=>{clearTimeout(closeTimer);app.classList.add('nav-open')};const close=()=>{closeTimer=setTimeout(()=>app.classList.remove('nav-open'),260)};
-edge.addEventListener('mouseenter',open);edge.addEventListener('click',()=>app.classList.toggle('nav-open'));sidebar.addEventListener('mouseenter',open);document.getElementById('menu').addEventListener('click',()=>app.classList.toggle('nav-open'));document.getElementById('sidebar-close').addEventListener('click',()=>app.classList.remove('nav-open'));
+edge.addEventListener('click',()=>app.classList.toggle('nav-open'));sidebar.addEventListener('mouseenter',open);document.getElementById('menu').addEventListener('click',()=>app.classList.toggle('nav-open'));document.getElementById('sidebar-close').addEventListener('click',()=>app.classList.remove('nav-open'));
 const cards=[...document.querySelectorAll('.wall')],chips=[...document.querySelectorAll('.chip')],nav=[...document.querySelectorAll('.nav-item')];
 function filter(value){let n=0;cards.forEach(card=>{const show=value==='All'||(value==='Favorites'?card.querySelector('.heart').classList.contains('saved'):value==='Downloaded'?false:card.dataset.category===value);card.hidden=!show;if(show)n++});document.getElementById('heading').textContent=value==='All'?'Featured collection':value;document.getElementById('count').textContent=String(n).padStart(2,'0')+' WALLPAPERS';chips.forEach(x=>x.classList.toggle('active',x.dataset.filter===value));nav.forEach(x=>x.classList.toggle('active',x.dataset.filter===value))}
-chips.forEach(x=>x.addEventListener('click',()=>filter(x.dataset.filter)));nav.forEach(x=>x.addEventListener('click',()=>filter(x.dataset.filter)));
+chips.forEach(x=>x.addEventListener('click',()=>filter(x.dataset.filter)));nav.filter(x=>x.dataset.filter).forEach(x=>x.addEventListener('click',()=>filter(x.dataset.filter)));
 cards.forEach(card=>{card.addEventListener('click',e=>{if(e.target.closest('.heart'))return;const img=card.querySelector('img');document.getElementById('preview-img').src=img.src;document.getElementById('preview-title').textContent=card.querySelector('.wall-title').innerText;document.getElementById('preview').classList.add('show')});card.querySelector('.heart').addEventListener('click',e=>{e.stopPropagation();e.currentTarget.classList.toggle('saved');e.currentTarget.textContent=e.currentTarget.classList.contains('saved')?'♥':'♡'})});
 document.getElementById('close').addEventListener('click',()=>document.getElementById('preview').classList.remove('show'));document.getElementById('preview').addEventListener('click',e=>{if(e.target.id==='preview')e.currentTarget.classList.remove('show')});
 const customNav=document.getElementById('custom-nav'),home=document.getElementById('home-view'),customPage=document.getElementById('custom-page');
