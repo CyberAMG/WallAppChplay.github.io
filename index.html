@@ -432,26 +432,29 @@ function draw(now=performance.now()){
   const safeLines=text.replace(/\r/g,'').split('\n').map(line=>line||' ');
   let lineHeight=fitted*1.08;
   const widest=()=>Math.max(1,...safeLines.map(item=>mctx.measureText(item).width));
-  // A single line grows to use the available panel; multiple manual lines only shrink to fit.
+  // Size a one-line marquee from the real glyph height, not the font-size estimate.
+  const glyph=mctx.measureText(safeLines[0]);
+  const glyphHeight=Math.max(1,(glyph.actualBoundingBoxAscent||fontSize*.72)+(glyph.actualBoundingBoxDescent||fontSize*.18));
+  const heightScale=maxH/glyphHeight;
   const fitScale=safeLines.length===1
-   ?(scrollMode?maxH/lineHeight:Math.min(maxW/widest(),maxH/lineHeight))
+   ?(scrollMode?heightScale:Math.min(maxW/widest(),heightScale))
    :Math.min(1,maxW/widest(),maxH/(safeLines.length*lineHeight));
   if(Math.abs(fitScale-1)>.001){fitted*=fitScale;setFont();lineHeight=fitted*1.08;}
   const totalH=lineHeight*safeLines.length;
   const baseY=(h-totalH)/2+lineHeight/2;
   const scrollWidth=Math.max(1,...safeLines.map(item=>mctx.measureText(item).width));
-  const scrollGap=w*.28;
+  const scrollGap=Math.max(24,w*.18);
   const scrollDistance=w+scrollWidth+scrollGap;
   const scrollOffset=scrollMode?w+scrollWidth/2-((t*(+$('speed').value*38))%scrollDistance):0;
-  for(let i=0;i<safeLines.length;i++){
-   let x=scrollMode?scrollOffset:w/2;
+  const copies=scrollMode?2:1;
+  for(let copy=0;copy<copies;copy++)for(let i=0;i<safeLines.length;i++){
+   let x=scrollMode?scrollOffset+copy*scrollDistance:w/2;
    if(glitchMode&&glitchBurst)x+=(ledNoise(glitchBeat,i,5)-.5)*30;
+   mctx.lineWidth=Math.max(1.1,fitted*.025);mctx.strokeStyle='#fff';
    if(scrollMode){
-    mctx.lineWidth=Math.max(1.1,fitted*.025);mctx.strokeStyle='#fff';
     mctx.strokeText(safeLines[i],x,baseY+i*lineHeight);
     mctx.fillText(safeLines[i],x,baseY+i*lineHeight);
    }else{
-    mctx.lineWidth=Math.max(1.1,fitted*.025);mctx.strokeStyle='#fff';
     mctx.strokeText(safeLines[i],x,baseY+i*lineHeight,maxW);
     mctx.fillText(safeLines[i],x,baseY+i*lineHeight,maxW);
    }
