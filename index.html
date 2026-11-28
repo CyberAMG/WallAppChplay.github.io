@@ -147,8 +147,9 @@
 function setSidebar(open){app.classList.toggle('nav-open',open);edge.setAttribute('aria-expanded',String(open));edge.textContent=open?'×':'☰';}
 let hoverCloseTimer;
 function keepMenuOpen(){clearTimeout(hoverCloseTimer);}
-function scheduleMenuClose(){clearTimeout(hoverCloseTimer);hoverCloseTimer=setTimeout(()=>setSidebar(false),350);}
+function scheduleMenuClose(){clearTimeout(hoverCloseTimer);hoverCloseTimer=setTimeout(()=>setSidebar(false),1200);}
 [edge,sidebar].forEach(el=>{el.addEventListener('pointerenter',keepMenuOpen);el.addEventListener('pointerleave',scheduleMenuClose);});
+document.addEventListener('pointermove',e=>{if(e.clientX<=24){keepMenuOpen();setSidebar(true);}else if(app.classList.contains('nav-open')&&e.clientX>280&&!sidebar.matches(':hover')&&!edge.matches(':hover'))scheduleMenuClose();});
 edge.addEventListener('pointerenter',()=>setSidebar(true));
 edge.addEventListener('click',()=>setSidebar(!app.classList.contains('nav-open')));document.getElementById('menu').addEventListener('click',()=>setSidebar(!app.classList.contains('nav-open')));document.getElementById('sidebar-close').addEventListener('click',()=>setSidebar(false));
 const cards=[...document.querySelectorAll('.wall')],chips=[...document.querySelectorAll('.chip')],nav=[...document.querySelectorAll('.nav-item')];
