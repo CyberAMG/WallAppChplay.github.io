@@ -90,29 +90,110 @@ footer{border-top:1px solid #20242d;margin-top:80px;padding-top:20px;color:#646b
 .av-library{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.av-preset{border:1px solid #363b45;background:#080a0e;color:#d5d8df;padding:0;cursor:pointer;text-align:center;font-size:9px}.av-preset-art{height:54px;background:radial-gradient(circle at 50% 50%,#ff4c55,transparent 30%),#050609;display:grid;place-items:center;color:#f4f4f4;font-size:18px}.av-preset span{display:block;padding:6px 2px;background:#242832}.av-timeline{margin-top:2px;border:1px solid #30343c;background:#12141a}.av-timeline-head{display:flex;align-items:center;justify-content:space-between;padding:9px 11px;border-bottom:1px solid #30343c;font-size:10px;color:#c6cad2;letter-spacing:1px}.av-timeline-actions{display:flex;gap:5px}.av-timeline-actions button{background:#20242c;border:1px solid #3b414c;color:#dce0e8;padding:5px 9px;font-size:10px}.av-frames{display:flex;gap:8px;padding:10px;overflow-x:auto;min-height:88px}.av-frame{width:92px;flex:0 0 92px;border:1px solid #383e48;background:#080a0e;padding:5px;color:#9ca3b1;font-size:9px;cursor:pointer}.av-frame.active{border-color:#ff414b;box-shadow:inset 0 0 0 1px #ff414b}.av-frame-preview{height:45px;background:radial-gradient(circle,#e6e8ed 0 2px,transparent 3px);background-size:8px 8px;background-color:#050609;margin-bottom:5px}.av-bottom-tools{display:flex;gap:7px;align-items:center;padding:8px 10px;border-top:1px solid #30343c;color:#8c93a0;font-size:10px}.av-bottom-tools button{border:0;background:transparent;color:#d5d8df;font-size:15px}
 @media(max-width:1000px){.av-workspace{grid-template-columns:1fr}.av-side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.av-side-top{grid-column:1/-1}.av-accordion{border-right:1px solid #30343c}}@media(max-width:650px){#custom{margin:0;padding:0}.av-head{align-items:flex-start;flex-direction:column}.av-tabs{width:100%}.av-tab{flex:1}.av-stage{min-height:230px;padding:12px}.av-side{display:block}.av-screen{padding:6px}.av-apply{width:100%}}
 
+
+/* MatrixStudio interface refresh — based on the official Armoury Crate / AniMe Vision layout */
+:root{color-scheme:dark;--bg:#090909;--panel:#151515;--panel2:#202020;--line:#343434;--muted:#a0a0a0;--white:#f2f2f2;--accent:#e21b2d;--sidebar:160px}
+html,body{background:#0b0b0b!important;color:#eee;font-family:"Segoe UI",Arial,sans-serif}
+body:before{display:none}
+#navZone{z-index:1000;width:160px;inset:0 auto 0 0}
+#sidebar{position:fixed;inset:0 auto 0 0;width:160px;padding:15px 10px;background:#171717;border-right:1px solid #303030;box-shadow:none;transform:none!important;transition:none;display:flex;flex-direction:column}
+#sidebar:before{display:none}
+.brand{padding:5px 7px 22px;font-size:16px;letter-spacing:-.3px;gap:9px;text-transform:none}
+.brand:after{display:none}
+.brand-mark{width:27px;height:27px;border-radius:3px;background:#b80e20;box-shadow:none;font-size:15px}
+.brand small{font-size:8px;letter-spacing:1px;color:#999}
+.nav-label{font-size:9px;letter-spacing:.7px;color:#858585;font-weight:600;padding:15px 8px 6px}
+.nav-link{color:#c8c8c8;padding:10px 8px;border-radius:2px;margin:1px 0;font-size:11px;gap:8px;min-height:34px}
+.nav-link span:first-child{width:17px;font-size:14px}
+.nav-link:hover,.nav-link.active{background:#292929;color:#fff}
+.nav-link.active{box-shadow:inset 2px 0 #ed1c2e}
+.sidebar-bottom{padding:12px 8px;color:#777;font-size:8px;line-height:1.7;letter-spacing:1px}
+#closeMenu{display:none!important}
+main{margin-left:160px;width:calc(100% - 160px);max-width:none;padding:22px 30px 35px}
+.topbar{height:26px;margin:0 0 13px;padding:0 0 9px;border-bottom:1px solid #292929}
+.topbar .eyebrow{font-size:10px;letter-spacing:.7px;color:#aaa}
+.top-title{font-size:10px;color:#777;letter-spacing:.8px}
+.hero{display:none}
+#home{padding:20px 0}
+#home .hero{display:block}
+#home .hero h1{font-size:38px;letter-spacing:-1px}
+#home .hero:before{content:"MATRIXSTUDIO"}
+#home .wall{border-radius:2px}
+#custom{margin:0;padding:0 0 25px}
+.av-head{min-height:48px;border-bottom:1px solid #333;padding:0 0 12px;margin:0 0 12px}
+.av-brand{font-size:21px;font-weight:650;letter-spacing:-.5px}
+.av-brand span{color:#eee}
+.av-device{font-size:9px;letter-spacing:.8px;color:#aaa}
+.av-tabs{gap:0}
+.av-tab{width:39px;height:34px;border:0;border-bottom:2px solid transparent;border-radius:0;background:transparent;color:#aaa}
+.av-tab.active{border-bottom-color:#e21b2d;background:#202020;color:#fff;box-shadow:none}
+.av-apply{min-width:132px;padding:9px 15px;border:1px solid #555;border-radius:0;background:linear-gradient(#3b3b3b,#202020);font-size:10px;letter-spacing:0}
+.av-workspace{grid-template-columns:minmax(0,1fr) 272px;gap:10px;align-items:start}
+.av-left{gap:8px}
+.av-toolbar{height:39px;background:#191919;border:1px solid #343434;padding:4px 6px;gap:3px}
+.av-tool{min-width:29px;height:28px;border-radius:0;color:#ccc}
+.av-tool:hover,.av-tool.active{background:#303030;border-color:#555;color:#fff}
+.av-stage{min-height:370px;padding:28px;background:#161616;border:1px solid #303030;border-radius:0; background-image:repeating-linear-gradient(135deg,#161616 0 2px,#191919 2px 4px)}
+.av-stage:before{content:"";display:none}
+.av-screen{width:min(100%,850px);padding:0;background:#000;border:1px solid #444;box-shadow:none;transform:none}
+#ledCanvas{background:#000}
+.av-stage-foot{bottom:8px;color:#888}
+.av-side{background:#151515;border:1px solid #353535;border-radius:0}
+.av-side-top{padding:10px 11px;border-bottom:1px solid #383838;font-size:10px;letter-spacing:.6px}
+.av-mode-select{border-radius:0;background:#0a0a0a;border:1px solid #555;padding:6px 8px}
+.av-accordion{border-bottom:1px solid #363636}
+.av-accordion summary{padding:11px;font-size:10px;color:#eee}
+.av-accordion[open] summary{color:#fff}
+.av-accordion summary:before{color:#aaa}
+.av-accordion-body{padding:0 11px 11px}
+.av-accordion .field{margin:10px 0}
+.av-accordion .field label{font-size:10px;color:#ddd}
+.av-accordion input[type=text],.av-accordion select{border-radius:0;background:#090909;border-color:#4a4a4a}
+.av-accordion input[type=range]{accent-color:#ddd}
+.av-toggle-row{font-size:10px;color:#ddd}
+.av-switch{border-radius:0;width:32px;height:16px}
+.av-switch:after{border-radius:0}
+.av-switch:checked{background:#aaa;border-color:#ddd}
+.av-switch:checked:after{background:#111}
+.av-library{grid-template-columns:1fr}
+.library-empty{min-height:90px;border:1px solid #353535;background:#101010;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;color:#ddd;text-align:center;padding:12px}
+.library-icon{font-size:21px;color:#aaa}
+.library-empty strong{font-size:10px;font-weight:600}
+.library-empty small{font-size:9px;color:#888}
+.av-preset{border-radius:0}
+.av-timeline{border-radius:0;background:#151515;border-color:#333}
+.av-timeline-head{padding:8px 10px;border-color:#333}
+.av-timeline-actions button{border-radius:0;background:#282828;border-color:#4a4a4a}
+.av-frame{border-radius:0}
+.av-frame.active{border-color:#e21b2d;box-shadow:inset 0 0 0 1px #e21b2d}
+.av-bottom-tools{border-color:#333}
+.btn{border-radius:0}
+input[type=text],select{border-radius:0}
+footer{display:none}
+@media(max-width:1050px){.av-workspace{grid-template-columns:minmax(0,1fr) 260px}}
+@media(max-width:800px){#navZone{width:58px}#sidebar{width:58px;padding:12px 5px}.brand{justify-content:center;padding:4px 0 20px}.brand>div:last-child,.nav-label,.nav-link:not(.active),.sidebar-bottom{display:none}.nav-link{justify-content:center;padding:10px 0;font-size:0}.nav-link span:first-child{width:auto;font-size:17px}main{margin-left:58px;width:calc(100% - 58px);padding:16px 14px}.av-workspace{grid-template-columns:1fr}.av-side{display:block}.av-head{flex-wrap:wrap}.av-tabs{order:3;width:100%}.av-tab{flex:1}.av-apply{margin-left:auto}}
+@media(max-width:520px){.av-stage{min-height:230px;padding:10px}.av-screen{padding:0}.av-side{display:block}.av-apply{width:100%}}
+
 </style>
 </head>
 <body>
 <div id="navZone">
 <aside id="sidebar">
-<button id="closeMenu" aria-label="Đóng menu">×</button>
-<div class="brand"><div class="brand-mark">W</div><div>WALL<small>WALLPAPER STUDIO</small></div></div>
-<div class="nav-label">LIBRARY</div>
-<button class="nav-link active" data-page="home"><span>▦</span>Discover</button>
-<button class="nav-link" data-filter="AMOLED"><span>◐</span>AMOLED</button>
-<button class="nav-link" data-filter="Abstract"><span>✳</span>Abstract</button>
-<button class="nav-link" data-filter="Nature"><span>⌁</span>Nature</button>
-<button class="nav-link" data-filter="Gaming"><span>◈</span>Gaming</button>
-<div class="nav-label">PERSONAL</div>
-<button class="nav-link" data-filter="Favorites"><span>♡</span>Favorites</button>
-<button class="nav-link" data-filter="Downloads"><span>↓</span>Downloads</button>
-<div class="nav-label">CREATE</div>
-<button class="nav-link" id="customLink"><span>✳</span>Custom Studio</button>
-<div class="sidebar-bottom">WALL CREATIVE LAB · 2026</div>
+  <div class="brand"><div class="brand-mark">M</div><div>MatrixStudio<small>LED DISPLAY</small></div></div>
+  <div class="nav-label">DEVICE</div>
+  <button class="nav-link" data-page="home"><span>⌂</span>Home</button>
+  <button class="nav-link active" id="customLink"><span>▦</span>AniMe Studio</button>
+  <div class="nav-label">MODES</div>
+  <button class="nav-link" data-av-mode="animation"><span>▧</span>Animation Mode</button>
+  <button class="nav-link" data-av-mode="audio"><span>♫</span>Audio Mode</button>
+  <button class="nav-link" data-av-mode="system"><span>⚙</span>System Mode</button>
+  <div class="nav-label">SETTINGS</div>
+  <button class="nav-link" data-av-mode="preferences"><span>☷</span>Preferences</button>
+  <div class="sidebar-bottom">MATRIXSTUDIO<br>DISPLAY CONTROL</div>
 </aside>
 </div>
 <main>
-<div class="topbar"><div class="eyebrow">WALL CREATIVE LAB / 001</div><div class="top-title">YOUR SCREEN. YOUR WORLD.</div></div>
+<div class="topbar"><div class="eyebrow">MATRIXSTUDIO / DEVICE CONTROL</div><div class="top-title">LED DISPLAY EDITOR</div></div>
 <section id="home">
 <div class="hero"><div class="eyebrow">A NEW CANVAS FOR YOUR DISPLAY</div><h1>Find your <em>wall.</em></h1><p>Khám phá hình nền cá tính hoặc tự tạo hiệu ứng LED Matrix theo phong cách của riêng bạn. Một không gian sáng tạo dành cho mọi màn hình.</p><div class="hero-actions"><button class="btn primary" id="startCreate">✳ Mở Custom Studio</button><button class="btn" id="showAll">Khám phá bộ sưu tập</button></div></div>
 <div class="section-head"><div><h2 id="galleryTitle">Featured collection</h2><p id="gallerySub">Những hình nền được chọn lọc cho bạn.</p></div><div class="eyebrow" id="wallCount">06 WALLPAPERS</div></div>
@@ -128,9 +209,9 @@ footer{border-top:1px solid #20242d;margin-top:80px;padding-top:20px;color:#646b
 </section>
 <section id="custom">
 <div class="av-head">
- <div><div class="av-brand">WALL <span>MATRIX</span></div><div class="av-device">WALL CREATIVE LAB &nbsp; / &nbsp; MATRIX DISPLAY EDITOR</div></div>
+ <div><div class="av-brand">MatrixStudio</div><div class="av-device">LED DISPLAY &nbsp; / &nbsp; ANIMATION EDITOR</div></div>
  <div class="av-tabs" role="tablist" aria-label="Editor modes">
-  <button class="av-tab active" title="Animation mode" data-av-mode="animation">▧</button><button class="av-tab" title="Text effects" data-av-mode="text">≋</button><button class="av-tab" title="Waveform mode" data-av-mode="audio">♫</button><button class="av-tab" title="System settings" data-av-mode="system">⚙</button>
+  <button class="av-tab active" title="Animation mode" data-av-mode="animation">▧</button><button class="av-tab" title="Text effects" data-av-mode="text">≋</button><button class="av-tab" title="Waveform mode" data-av-mode="audio">♫</button><button class="av-tab" title="System mode" data-av-mode="system">⚙</button>
  </div>
  <button class="av-apply" id="applyEffect" aria-live="polite">LIVE PREVIEW · ON</button>
 </div>
@@ -151,7 +232,7 @@ footer{border-top:1px solid #20242d;margin-top:80px;padding-top:20px;color:#646b
   </div>
  </div>
  <aside class="av-side">
-  <div class="av-side-top"><span id="avSettingsTitle">ANIMATION SETTINGS</span><select class="av-mode-select" id="effect"><option value="scroll">Animation Mode</option><option value="pulse">Pulse</option><option value="glitch">Glitch</option><option value="wave">Wave</option><option value="static">Static</option><option value="breathe">Breathe</option><option value="scan">Scanline</option></select></div>
+  <div class="av-side-top"><span id="avSettingsTitle">ANIMATION SETTINGS</span><select class="av-mode-select" id="effect"><option value="scroll">Scroll</option><option value="pulse">Pulse</option><option value="glitch">Glitch</option><option value="wave">Wave</option><option value="static">Static</option><option value="breathe">Breathe</option><option value="scan">Scanline</option></select></div>
   <details class="av-accordion" open><summary>Content Library</summary><div class="av-accordion-body">
    <div style="font-size:9px;color:#7f8795;margin:2px 0 10px">CHOOSE A STARTING PRESET</div>
    <div class="av-library">
@@ -172,8 +253,8 @@ footer{border-top:1px solid #20242d;margin-top:80px;padding-top:20px;color:#646b
   <details class="av-accordion" open><summary>LED & Animation Settings</summary><div class="av-accordion-body">
    <div class="field"><label>LED color</label><div class="color-row"><button class="swatch selected" data-color="#f4f4f4" style="background:#f4f4f4"></button><button class="swatch" data-color="#ff343d" style="background:#ff343d"></button><button class="swatch" data-color="#00b8ff" style="background:#00b8ff"></button><button class="swatch" data-color="#a66bff" style="background:#a66bff"></button><button class="swatch" data-color="#00e59b" style="background:#00e59b"></button></div></div>
    <div class="field"><label for="brightness">Brightness <output id="brightnessOut">85%</output></label><input id="brightness" type="range" min="10" max="100" value="85"></div>
-   <div class="field"><label for="glow">Glow <output id="glowOut">70%</output></label><input id="glow" type="range" min="0" max="100" value="70"></div>
-   <div class="field"><label for="size">LED size <output id="sizeOut">5</output></label><input id="size" type="range" min="2" max="9" value="5"></div>
+   <div class="field"><label for="glow">Contrast <output id="glowOut">70%</output></label><input id="glow" type="range" min="0" max="100" value="70"></div>
+   <div class="field"><label for="size">Pixel scale <output id="sizeOut">5</output></label><input id="size" type="range" min="2" max="9" value="5"></div>
   </div></details>
   <details class="av-accordion"><summary>Power & Display</summary><div class="av-accordion-body">
    <div class="av-toggle-row"><span>Enable matrix preview</span><input class="av-switch" type="checkbox" id="avPreviewToggle" checked></div>
@@ -192,15 +273,17 @@ const $=id=>document.getElementById(id);
 const zone=$('navZone');
 const home=$('home');
 const custom=$('custom');
-let raf=0, start=performance.now(), color='#f4f4f4', imageSource=null, imageUrl=null;
+let raf=0, lastPaint=0, start=performance.now(), color='#f4f4f4', imageSource=null, imageUrl=null;
 let zoom=100, rotated=false, frames=[], currentFrame=0, frameTimer=null, recorder=null, recordChunks=[];
 const canvas=$('ledCanvas'),ctx=canvas.getContext('2d',{alpha:false});
 const mask=document.createElement('canvas');mask.width=canvas.width;mask.height=canvas.height;
+const socketLayer=document.createElement('canvas');socketLayer.width=canvas.width;socketLayer.height=canvas.height;
+let socketKey='';
 const mctx=mask.getContext('2d',{willReadFrequently:true});
 const defaults={message:'WALL STUDIO',effect:'scroll',brightness:85,glow:70,size:5,speed:5,fontSize:76,font:'Arial',rows:'2',duration:2};
 function setMenu(open){zone.classList.toggle('open',open);zone.classList.remove('hover-open');}
 function syncMenu(){document.body.classList.toggle('menu-visible',zone.classList.contains('open')||zone.classList.contains('hover-open'));}
-const hoverEdge=64;
+const hoverEdge=-1;
 zone.addEventListener('pointerenter',e=>{if(e.pointerType!=='touch'&&e.clientX<=hoverEdge&&!zone.classList.contains('hover-open')){zone.classList.add('hover-open');syncMenu();}});
 zone.addEventListener('pointermove',e=>{if(e.pointerType!=='touch'&&e.clientX<=hoverEdge&&!zone.classList.contains('hover-open')){zone.classList.add('hover-open');syncMenu();}});
 zone.addEventListener('pointerleave',()=>{if(zone.classList.contains('hover-open')){zone.classList.remove('hover-open');syncMenu();}});
@@ -280,18 +363,35 @@ function change(){draw();if(frames.length)saveFrame(false,false);$('applyEffect'
 function hexRgb(hex){const n=parseInt(hex.slice(1),16);return[(n>>16)&255,(n>>8)&255,n&255];}
 function draw(now=performance.now()){
  cancelAnimationFrame(raf);raf=0;
+ if(document.hidden)return;
+ if(now-lastPaint<32 && ['scroll','pulse','glitch','wave','breathe','scan'].includes($('effect').value)){raf=requestAnimationFrame(draw);return;}
+ lastPaint=now;
  if(!custom.classList.contains('active'))return;
  const w=canvas.width,h=canvas.height,t=(now-start)/1000;
  const effect=$('effect').value,brightness=+$('brightness').value/100,glow=+$('glow').value/100,dot=+$('size').value;
  const cols=84,rows=28,left=28,right=w-28,top=36,bottom=h-36;
  const sx=(right-left)/(cols-1),sy=(bottom-top)/(rows-1),pitch=Math.min(sx,sy);
  const radius=Math.min(pitch*.44,2.75+dot*.29);
- ctx.fillStyle='#090b0f';ctx.fillRect(0,0,w,h);
- const plate=ctx.createLinearGradient(0,0,0,h);plate.addColorStop(0,'#11151b');plate.addColorStop(.5,'#090c11');plate.addColorStop(1,'#07090d');
- ctx.fillStyle=plate;ctx.fillRect(10,12,w-20,h-24);
- ctx.strokeStyle='rgba(160,174,194,.13)';ctx.lineWidth=1;ctx.strokeRect(10.5,12.5,w-21,h-25);
- // Subtle brushed panel texture, kept behind the LEDs.
- ctx.fillStyle='rgba(255,255,255,.012)';for(let y=18;y<h-18;y+=4)ctx.fillRect(15,y,w-30,1);
+ const key=[w,h,cols,rows,dot].join(':');
+ if(socketKey!==key){
+  const sctx=socketLayer.getContext('2d');socketLayer.width=w;socketLayer.height=h;
+  sctx.fillStyle='#000';sctx.fillRect(0,0,w,h);
+  const plate=sctx.createLinearGradient(0,0,0,h);plate.addColorStop(0,'#101010');plate.addColorStop(.5,'#050505');plate.addColorStop(1,'#030303');
+  sctx.fillStyle=plate;sctx.fillRect(10,12,w-20,h-24);
+  sctx.strokeStyle='rgba(170,170,170,.12)';sctx.lineWidth=1;sctx.strokeRect(10.5,12.5,w-21,h-25);
+  for(let row=0;row<rows;row++)for(let col=0;col<cols;col++){
+   const x=left+col*sx,y=top+row*sy,r=radius;
+   sctx.beginPath();sctx.fillStyle='#020202';sctx.arc(x,y,r+1.7,0,Math.PI*2);sctx.fill();
+   const socket=sctx.createRadialGradient(x-r*.25,y-r*.3,.1,x,y,r+1.5);
+   socket.addColorStop(0,'#343434');socket.addColorStop(.48,'#191919');socket.addColorStop(1,'#050505');
+   sctx.beginPath();sctx.fillStyle=socket;sctx.arc(x,y,r+1.15,0,Math.PI*2);sctx.fill();
+   const glass=sctx.createRadialGradient(x-r*.28,y-r*.34,.1,x,y,r);
+   glass.addColorStop(0,'rgba(130,130,130,.22)');glass.addColorStop(.58,'rgba(60,60,60,.16)');glass.addColorStop(1,'rgba(12,12,12,.9)');
+   sctx.beginPath();sctx.fillStyle=glass;sctx.arc(x,y,r,0,Math.PI*2);sctx.fill();
+  }
+  socketKey=key;
+ }
+ ctx.drawImage(socketLayer,0,0);
  mctx.clearRect(0,0,w,h);
  const text=($('message').value||' ').toUpperCase(),fontSize=+$('avFontSize').value;
  mctx.font='800 '+fontSize+'px "'+$('avFont').value+'",sans-serif';mctx.textAlign='center';mctx.textBaseline='middle';mctx.fillStyle='#fff';
@@ -325,11 +425,7 @@ function draw(now=performance.now()){
   if(effect==='glitch'&&alpha>.12&&Math.floor(t*5)%23===0&&row%4===0)level*=.42;
   const active=level>.14;
   const r=radius;
-  // Each pixel is a recessed LED package with a smoked lens.
-  ctx.beginPath();ctx.fillStyle='#030508';ctx.arc(x,y,r+2.15,0,Math.PI*2);ctx.fill();
-  const socket=ctx.createRadialGradient(x-r*.25,y-r*.3,.1,x,y,r+1.9);
-  socket.addColorStop(0,'#343b45');socket.addColorStop(.48,'#171d25');socket.addColorStop(1,'#05070a');
-  ctx.beginPath();ctx.fillStyle=socket;ctx.arc(x,y,r+1.45,0,Math.PI*2);ctx.fill();
+  // Socket and inactive lens are cached in socketLayer; only active LEDs are painted per frame.
   if(active){
    const a=Math.min(1,brightness*pulse*level),rgb=base;
    // Controlled halo: close to the lens, never a large neon cloud.
@@ -358,6 +454,7 @@ function draw(now=performance.now()){
  }
  if(['scroll','pulse','glitch','wave','breathe','scan'].includes(effect))raf=requestAnimationFrame(draw);
 }
+document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelAnimationFrame(raf);raf=0;}else if(custom.classList.contains('active')){start=performance.now();draw();}});
 function downloadBlob(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);}
 function exportPng(){draw();canvas.toBlob(blob=>{if(blob)downloadBlob(blob,'WALL-Matrix.png');},'image/png');}
 $('avExportPng').addEventListener('click',exportPng);
@@ -391,12 +488,13 @@ $('avPreviewToggle').addEventListener('change',()=>{document.querySelector('.av-
 document.querySelectorAll('[data-av-mode]').forEach(b=>b.addEventListener('click',()=>{
  document.querySelectorAll('[data-av-mode]').forEach(x=>x.classList.toggle('active',x===b));
  const mode=b.dataset.avMode;
- const titles={animation:'ANIMATION SETTINGS',text:'TEXT EFFECT SETTINGS',audio:'WAVEFORM EFFECT SETTINGS',system:'DISPLAY PREFERENCES'};
+ const titles={animation:'ANIMATION SETTINGS',text:'TEXT EFFECT SETTINGS',audio:'AUDIO MODE',system:'SYSTEM MODE',preferences:'PREFERENCE SETTINGS'};
  $('avSettingsTitle').textContent=titles[mode]||titles.animation;
  if(mode==='text'){$('effect').value='static';$('avTextToggle').checked=true;}
  if(mode==='audio')$('effect').value='wave';
  if(mode==='animation')$('effect').value='scroll';
- if(mode==='system')$('effect').value='static';
+ if(mode==='preferences')document.querySelectorAll('.av-accordion').forEach((d,i)=>d.open=i===3);
+ if(mode==='system'||mode==='preferences')$('effect').value='static';
  change();
 }));
 $('applyEffect').addEventListener('click',()=>{draw();$('applyEffect').textContent='LIVE PREVIEW · ON';});
@@ -425,7 +523,7 @@ $('avRecord').addEventListener('click',()=>{
  recorder.start();$('avRecord').textContent='■ STOP';
 });
 function renderFramesInit(){frames=[{...readState(),thumb:canvas.toDataURL('image/png')}];currentFrame=0;renderFrames();}
-updateOutputs();draw();renderFramesInit();checkpoint();
+updateOutputs();draw();renderFramesInit();checkpoint();showCustom();
 })();
 </script>
 </body>
