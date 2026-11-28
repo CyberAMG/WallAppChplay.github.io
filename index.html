@@ -467,6 +467,40 @@ function draw(now=performance.now()){
    }
   }
  }
+ // Every graphic element is first drawn into the source mask, then sampled by the LED grid.
+ // This ensures scanlines, blocks and HUD marks are made from the same physical LED dots as text.
+ if(glitchMode){
+  const seed=glitchCycle;
+  const scanY=top+((t*26)%(bottom-top));
+  mctx.save();mctx.globalAlpha=glitchBurst?.42:.10;mctx.fillStyle='#fff';
+  mctx.fillRect(left,scanY,w-16,Math.max(1,sy*.9));
+  if(glitchBurst){
+   mctx.globalAlpha=.92;
+   const y1=top+sy*(4+Math.floor(ledNoise(seed,51,2)*(rows-8)));
+   const x1=left+ledNoise(seed,52,3)*(w*.62),len1=w*(.10+ledNoise(seed,53,4)*.30);
+   mctx.fillRect(x1,y1,Math.min(len1,right-x1),sy*1.35);
+   mctx.globalAlpha=.62;
+   mctx.fillRect(x1+8,y1+sy*1.5,Math.min(len1*.72,right-x1),sy*.85);
+   // Pixel clusters are rasterized by the LED matrix, never drawn as smooth vector overlays.
+   for(let k=0;k<5;k++){
+    const bx=left+ledNoise(seed,k+61,2)*(w-34),by=top+ledNoise(seed,k+71,3)*(h-18);
+    const bw=5+ledNoise(seed,k+81,4)*22,bh=sy*(1.1+ledNoise(seed,k+91,5)*2.2);
+    mctx.globalAlpha=.38+ledNoise(seed,k+101,6)*.42;
+    mctx.fillRect(bx,by,bw,bh);
+   }
+   mctx.globalAlpha=.78;mctx.strokeStyle='#fff';mctx.lineWidth=Math.max(1,sy*1.15);mctx.lineCap='square';
+   const corner=18+ledNoise(seed,111,2)*20;
+   mctx.beginPath();
+   mctx.moveTo(left+5,top+corner);mctx.lineTo(left+5,top+5);mctx.lineTo(left+corner,top+5);
+   mctx.moveTo(right-corner,top+5);mctx.lineTo(right-5,top+5);mctx.lineTo(right-5,top+corner);
+   mctx.moveTo(left+5,bottom-corner);mctx.lineTo(left+5,bottom-5);mctx.lineTo(left+corner,bottom-5);
+   mctx.moveTo(right-corner,bottom-5);mctx.lineTo(right-5,bottom-5);mctx.lineTo(right-5,bottom-corner);
+   mctx.stroke();
+   mctx.globalAlpha=.72;const railY=bottom-sy*2,railX=left+14+ledNoise(seed,121,3)*(w*.35);
+   for(let k=0;k<7;k++)if(ledNoise(seed,k+131,4)>.24)mctx.fillRect(railX+k*7,railY,3,sy*1.1);
+  }
+  mctx.restore();
+ }
  const pixels=mctx.getImageData(0,0,w,h).data,base=hexRgb(color),overlay=true;
  const pulse=effect==='pulse'?.72+.28*(.5+.5*Math.sin(t*3.1)):effect==='breathe'?.58+.42*(.5+.5*Math.sin(t*1.35)):1;
  if(!$('avPreviewToggle').checked){
@@ -522,40 +556,7 @@ function draw(now=performance.now()){
   }
 
  }
- if(glitchMode){
-  const seed=glitchCycle,phase=glitchBurst?1:.16,cyan='rgba(0,224,255,.82)',magenta='rgba(255,35,112,.78)';
-  ctx.save();ctx.globalCompositeOperation='screen';ctx.lineCap='square';
-  // Persistent cyber scan texture, kept subtle between major glitch hits.
-  ctx.globalAlpha=.12;ctx.fillStyle='#b9f7ff';
-  const scanY=(t*34)%(h+30)-15;ctx.fillRect(left,scanY,w-16,1);
-  if(glitchBurst){
-   const y1=top+sy*(4+Math.floor(ledNoise(seed,51,2)*(rows-8)));
-   const x1=left+ledNoise(seed,52,3)*(w*.62),len1=w*(.10+ledNoise(seed,53,4)*.30);
-   // Chromatic signal split: paired cyan/magenta slices with a white core.
-   ctx.globalAlpha=.82;ctx.fillStyle=cyan;ctx.fillRect(x1-5,y1-2,Math.min(len1,right-x1),2);
-   ctx.fillStyle=magenta;ctx.fillRect(x1+7,y1+2,Math.min(len1*.72,right-x1),2);
-   ctx.globalAlpha=.9;ctx.fillStyle='#fff';ctx.fillRect(x1,y1,Math.min(len1*.52,right-x1),1);
-   // Chunky displaced data blocks, arranged as short clusters rather than random noise.
-   for(let k=0;k<5;k++){
-    const bx=left+ledNoise(seed,k+61,2)*(w-34),by=top+ledNoise(seed,k+71,3)*(h-18);
-    const bw=5+ledNoise(seed,k+81,4)*22,bh=2+ledNoise(seed,k+91,5)*5;
-    ctx.globalAlpha=.28+ledNoise(seed,k+101,6)*.38;
-    ctx.fillStyle=k%2?magenta:cyan;ctx.fillRect(bx,by,bw,bh);
-   }
-   // Angular corner telemetry marks.
-   ctx.globalAlpha=.72;ctx.strokeStyle=cyan;ctx.lineWidth=1.2;
-   const corner=18+ledNoise(seed,111,2)*20;
-   ctx.beginPath();ctx.moveTo(left+5,top+corner);ctx.lineTo(left+5,top+5);ctx.lineTo(left+corner,top+5);
-   ctx.moveTo(right-corner,top+5);ctx.lineTo(right-5,top+5);ctx.lineTo(right-5,top+corner);
-   ctx.moveTo(left+5,bottom-corner);ctx.lineTo(left+5,bottom-5);ctx.lineTo(left+corner,bottom-5);
-   ctx.moveTo(right-corner,bottom-5);ctx.lineTo(right-5,bottom-5);ctx.lineTo(right-5,bottom-corner);ctx.stroke();
-   // Thin segmented signal rail at the panel edge.
-   ctx.globalAlpha=.58;ctx.fillStyle='#fff';
-   const railY=bottom-4,railX=left+14+ledNoise(seed,121,3)*(w*.35);
-   for(let k=0;k<7;k++)if(ledNoise(seed,k+131,4)>.24)ctx.fillRect(railX+k*7,railY,3,1.5);
-  }
-  ctx.restore();ctx.globalAlpha=1;
- }
+
  raf=requestAnimationFrame(draw);
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelAnimationFrame(raf);raf=0;}else if(custom.classList.contains('active')){start=performance.now();draw();}});
