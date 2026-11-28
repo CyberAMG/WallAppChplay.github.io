@@ -428,33 +428,30 @@ function draw(now=performance.now()){
   const maxW=w*.97,maxH=h*.90;
   const setFont=()=>{mctx.font=(family==='Repgam Italic'?'italic 400 ':'400 ')+fitted+'px "Repgam", "Rajdhani",sans-serif';};
   setFont();
-  const words=text.trim().split(/\\s+/).filter(Boolean),lines=[];
+  const words=text.trim().split(/\s+/).filter(Boolean),safeLines=[];
+  // Keep complete words together; never split text character by character.
+  const longestWord=Math.max(1,...words.map(word=>mctx.measureText(word).width));
+  if(longestWord>maxW){fitted*=maxW/longestWord;setFont();}
   let line='';
   for(const word of words){
    const candidate=line?line+' '+word:word;
-   if(line&&mctx.measureText(candidate).width>maxW){lines.push(line);line=word;}
-   else line=candidate;
+   if(line&&mctx.measureText(candidate).width>maxW){
+    safeLines.push(line);
+    line=word;
+   }else line=candidate;
   }
-  if(line)lines.push(line);
-  // Break an extra-long unspaced word instead of letting the canvas crop it.
-  const safeLines=[];
-  for(const part of lines){
-   if(mctx.measureText(part).width<=maxW){safeLines.push(part);continue;}
-   let chunk='';
-   for(const ch of part){
-    if(chunk&&mctx.measureText(chunk+ch).width>maxW){safeLines.push(chunk);chunk=ch;}
-    else chunk+=ch;
-   }
-   if(chunk)safeLines.push(chunk);
+  if(line)safeLines.push(line);
+  let lineHeight=fitted*1.2;
+  while(safeLines.length*lineHeight>maxH&&fitted>8){
+   fitted*=Math.max(.82,maxH/(safeLines.length*lineHeight));
+   setFont();
+   lineHeight=fitted*1.2;
   }
-  while(safeLines.length>3&&fitted>14){fitted-=2;setFont();}
-  setFont();
-  const widest=Math.max(1,...safeLines.map(line=>mctx.measureText(line).width));
-  if(widest>maxW){fitted*=maxW/widest;setFont();}
-  const lineHeight=Math.min(fitted*1.2,(h*.86)/Math.max(1,safeLines.length));
+  const widest=Math.max(1,...safeLines.map(item=>mctx.measureText(item).width));
+  if(widest>maxW){fitted*=maxW/widest;setFont();lineHeight=fitted*1.2;}
   const totalH=lineHeight*safeLines.length;
   const baseY=(h-totalH)/2+lineHeight/2;
-  const scrollWidth=Math.max(1,...safeLines.map(line=>mctx.measureText(line).width));
+  const scrollWidth=Math.max(1,...safeLines.map(item=>mctx.measureText(item).width));
   const scrollOffset=effect==='scroll'?w-((t*(+$('speed').value*38))%(w+scrollWidth))+scrollWidth/2:0;
   for(let i=0;i<safeLines.length;i++){
    let x=effect==='scroll'?scrollOffset:w/2;
