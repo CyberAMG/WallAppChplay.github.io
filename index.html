@@ -88,7 +88,6 @@ footer{border-top:1px solid #20242d;margin-top:80px;padding-top:20px;color:#646b
 </head>
 <body>
 <div id="navZone">
-<button id="edge" aria-label="Mở menu" aria-expanded="false" hidden></button>
 <aside id="sidebar">
 <button id="closeMenu" aria-label="Đóng menu">×</button>
 <div class="brand"><div class="brand-mark">W</div><div>WALL<small>WALLPAPER STUDIO</small></div></div>
@@ -140,11 +139,10 @@ footer{border-top:1px solid #20242d;margin-top:80px;padding-top:20px;color:#646b
 <script>
 (()=>{
 const $=id=>document.getElementById(id);
-const zone=$('navZone'),edge=$('edge'),sidebar=$('sidebar');
+const zone=$('navZone'),sidebar=$('sidebar');
 function syncMenuVisual(){document.body.classList.toggle('menu-visible',zone.classList.contains('open')||zone.classList.contains('hover-open'));}
-function toggleMenu(force){const open=typeof force==='boolean'?force:!zone.classList.contains('open');zone.classList.toggle('open',open);if(!open)zone.classList.remove('hover-open');edge.setAttribute('aria-expanded',String(open));edge.textContent=open?'×':'☰';syncMenuVisual();}
+function toggleMenu(force){const open=typeof force==='boolean'?force:!zone.classList.contains('open');zone.classList.toggle('open',open);if(!open)zone.classList.remove('hover-open');syncMenuVisual();}
 const hoverEdge=64;zone.addEventListener('pointerenter',e=>{if(e.clientX<=hoverEdge){zone.classList.add('hover-open');syncMenuVisual();}});zone.addEventListener('pointermove',e=>{if(e.clientX<=hoverEdge){zone.classList.add('hover-open');syncMenuVisual();}});zone.addEventListener('pointerleave',()=>{zone.classList.remove('hover-open');syncMenuVisual();});
-edge.addEventListener('click',()=>toggleMenu());
 $('closeMenu').addEventListener('click',()=>toggleMenu(false));
 document.addEventListener('keydown',e=>{if(e.key==='Escape')toggleMenu(false);});
 const home=$('home'),custom=$('custom');
