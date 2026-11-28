@@ -435,9 +435,9 @@ function draw(now=performance.now()){
   // Size a one-line marquee from the real glyph height, not the font-size estimate.
   const glyph=mctx.measureText(safeLines[0]);
   const glyphHeight=Math.max(1,(glyph.actualBoundingBoxAscent||fontSize*.72)+(glyph.actualBoundingBoxDescent||fontSize*.18));
-  const heightScale=maxH/glyphHeight;
+  const heightScale=(maxH/glyphHeight)*(fontSize/260);
   const fitScale=safeLines.length===1
-   ?(scrollMode?heightScale:Math.min(maxW/widest(),heightScale))
+   ?(scrollMode?heightScale:Math.min(maxW/widest()*(fontSize/260),heightScale))
    :Math.min(1,maxW/widest(),maxH/(safeLines.length*lineHeight));
   if(Math.abs(fitScale-1)>.001){fitted*=fitScale;setFont();lineHeight=fitted*1.08;}
   const totalH=lineHeight*safeLines.length;
