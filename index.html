@@ -81,6 +81,65 @@ input[type=range]{width:100%;accent-color:#ff414a}
 footer{border-top:1px solid #20242d;margin-top:80px;padding-top:20px;color:#646b78;font-size:10px;letter-spacing:1.5px}
 @media(max-width:900px){main{padding-left:24px;padding-right:24px}.gallery{grid-template-columns:repeat(2,minmax(0,1fr))}.studio-grid{grid-template-columns:1fr}}
 @media(max-width:650px){:root{--sidebar:260px}main{padding:90px 17px 60px}.topbar{margin-bottom:30px}.hero h1{letter-spacing:-2px}.gallery{grid-template-columns:1fr 1fr;gap:9px}.wall{min-height:165px}.studio-grid{grid-template-columns:1fr}#closeMenu{display:block}}
+
+/* AniMe-inspired editor layout */
+#custom{display:none;margin:0 -10px;padding:0 10px 35px}
+#custom.active{display:block}
+.av-head{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #30343d;padding:0 0 15px;margin-bottom:15px;gap:18px}
+.av-brand{font-size:24px;font-weight:750;letter-spacing:-.8px}
+.av-brand span{color:#ff3542}
+.av-device{font-size:10px;color:#a3a9b4;letter-spacing:1.6px;margin-top:5px}
+.av-tabs{display:flex;gap:7px;align-items:center}
+.av-tab{width:42px;height:38px;border:1px solid #30343d;background:#111319;color:#aeb4c1;border-radius:3px;font-size:17px}
+.av-tab.active{color:#fff;border-color:#b8323b;box-shadow:inset 0 -2px #ff343d;background:#1a1c23}
+.av-apply{border:1px solid #8f2730;background:linear-gradient(#8f202a,#57151c);color:#fff;padding:10px 18px;border-radius:3px;font-size:11px;font-weight:800;letter-spacing:.5px}
+.av-workspace{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:13px;align-items:stretch}
+.av-left{min-width:0;display:flex;flex-direction:column;gap:10px}
+.av-toolbar{height:42px;background:#15171d;border:1px solid #2b3039;display:flex;align-items:center;gap:5px;padding:5px 8px}
+.av-tool{min-width:31px;height:29px;border:1px solid transparent;background:transparent;color:#aeb4c1;border-radius:2px;font-size:14px}
+.av-tool:hover,.av-tool.active{background:#292d36;border-color:#414753;color:#fff}
+.av-tool-sep{height:20px;border-left:1px solid #343944;margin:0 5px}
+.av-stage{position:relative;min-height:340px;display:grid;place-items:center;padding:28px;background:repeating-linear-gradient(135deg,#111318 0 2px,#15171d 2px 4px);border:1px solid #30343c;overflow:hidden}
+.av-stage:before{content:"LED MATRIX PREVIEW";position:absolute;top:12px;left:14px;color:#727987;font-size:9px;letter-spacing:1.7px}
+.av-screen{width:min(100%,850px);padding:16px;background:#07080b;border:1px solid #363a43;box-shadow:0 12px 35px #0009;transform:perspective(1100px) rotateX(1deg)}
+#ledCanvas{border:0;border-radius:0;background:#030406;image-rendering:auto}
+.av-stage-foot{position:absolute;bottom:9px;left:13px;right:13px;display:flex;justify-content:space-between;color:#747b88;font-size:9px;letter-spacing:1px}
+.av-side{background:#111318;border:1px solid #343942;min-width:0}
+.av-side-top{padding:12px 13px;border-bottom:1px solid #343942;display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:800;letter-spacing:1px}
+.av-mode-select{background:#080a0e;border:1px solid #383e49;color:#e6e8ed;padding:7px 9px;font-size:10px}
+.av-accordion{border-bottom:1px solid #333842}
+.av-accordion summary{list-style:none;cursor:pointer;padding:13px 13px;color:#e3e5eb;font-size:11px;font-weight:750;letter-spacing:.4px;display:flex;align-items:center;gap:8px}
+.av-accordion summary::-webkit-details-marker{display:none}
+.av-accordion summary:before{content:"›";font-size:17px;color:#8b929f;transform:rotate(0);transition:transform .15s}
+.av-accordion[open] summary:before{transform:rotate(90deg);color:#ff4650}
+.av-accordion[open] summary{color:#ff626a}
+.av-accordion-body{padding:0 13px 13px}
+.av-accordion .field{margin:12px 0}
+.av-accordion .field label{font-size:10px;color:#c4c8d0}
+.av-accordion input[type=text],.av-accordion select{border-radius:2px;background:#080a0e;border-color:#363c47}
+.av-accordion input[type=range]{accent-color:#e8323d}
+.av-toggle-row{display:flex;justify-content:space-between;align-items:center;font-size:10px;color:#c6cad2;padding:7px 0}
+.av-switch{appearance:none;width:33px;height:17px;border:1px solid #505663;background:#292d35;border-radius:2px;position:relative;cursor:pointer}
+.av-switch:checked{background:#9d222c;border-color:#d13a45}
+.av-switch:after{content:"";position:absolute;width:11px;height:11px;left:2px;top:2px;background:#c5c8ce;transition:left .15s}
+.av-switch:checked:after{left:18px;background:white}
+.av-library{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.av-preset{border:1px solid #363b45;background:#080a0e;color:#d5d8df;padding:0;cursor:pointer;text-align:center;font-size:9px}
+.av-preset-art{height:54px;background:radial-gradient(circle at 50% 50%,#ff4c55,transparent 30%),#050609;display:grid;place-items:center;color:#f4f4f4;font-size:18px}
+.av-preset span{display:block;padding:6px 2px;background:#242832}
+.av-timeline{margin-top:12px;border:1px solid #30343c;background:#12141a}
+.av-timeline-head{display:flex;align-items:center;justify-content:space-between;padding:9px 11px;border-bottom:1px solid #30343c;font-size:10px;color:#c6cad2;letter-spacing:1px}
+.av-timeline-actions{display:flex;gap:5px}
+.av-timeline-actions button{background:#20242c;border:1px solid #3b414c;color:#dce0e8;padding:5px 9px;font-size:10px}
+.av-frames{display:flex;gap:8px;padding:10px;overflow-x:auto;min-height:88px}
+.av-frame{width:92px;flex:0 0 92px;border:1px solid #383e48;background:#080a0e;padding:5px;color:#9ca3b1;font-size:9px;cursor:pointer}
+.av-frame.active{border-color:#ff414b;box-shadow:inset 0 0 0 1px #ff414b}
+.av-frame-preview{height:45px;background:radial-gradient(circle,#e6e8ed 0 2px,transparent 3px);background-size:8px 8px;background-color:#050609;margin-bottom:5px}
+.av-bottom-tools{display:flex;gap:7px;align-items:center;padding:8px 10px;border-top:1px solid #30343c;color:#8c93a0;font-size:10px}
+.av-bottom-tools button{border:0;background:transparent;color:#d5d8df;font-size:15px}
+@media(max-width:1000px){.av-workspace{grid-template-columns:1fr}.av-side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.av-side-top{grid-column:1/-1}.av-accordion{border-right:1px solid #30343c}}
+@media(max-width:650px){#custom{margin:0;padding:0}.av-head{align-items:flex-start;flex-direction:column}.av-tabs{width:100%}.av-tab{flex:1}.av-stage{min-height:230px;padding:12px}.av-side{display:block}.av-screen{padding:6px}.av-apply{width:100%}}
+
 </style>
 </head>
 <body>
@@ -118,18 +177,61 @@ footer{border-top:1px solid #20242d;margin-top:80px;padding-top:20px;color:#646b
 </div><div class="empty" id="emptyState">Chưa có hình nền trong mục này.</div>
 </section>
 <section id="custom">
-<div class="eyebrow">WALL CREATIVE LAB / CUSTOM</div><h1 style="font-size:clamp(34px,5vw,58px);letter-spacing:-2px;margin:14px 0">Build your <span style="color:#ff414a">light.</span></h1><p style="color:#9299a8;font-size:13px;line-height:1.7">Tạo hình nền LED Matrix bằng chữ, màu sắc và hiệu ứng chuyển động.</p>
-<div class="studio-grid">
-<div class="panel"><div class="panel-title">LIVE LED MATRIX <small>16 : 7 / REAL-TIME</small></div><canvas id="ledCanvas" width="960" height="420"></canvas><div class="canvas-note">Bản xem trước được dựng từ từng bóng LED riêng biệt. Thay đổi nội dung và hiệu ứng để xem kết quả trực tiếp.</div><div class="field"><label for="message">Nội dung hiển thị</label><input id="message" type="text" value="WALL STUDIO" maxlength="32"></div><div class="field"><label for="effect">Hiệu ứng</label><select id="effect"><option value="scroll">Scrolling text</option><option value="pulse">Pulse</option><option value="glitch">Glitch</option><option value="wave">Wave</option><option value="static">Static</option></select></div></div>
-<div class="panel"><div class="panel-title">MATRIX CONTROL <small>SETTINGS</small></div>
-<div class="field"><label>Màu LED</label><div class="color-row"><button class="swatch selected" data-color="#f4f4f4" style="background:#f4f4f4"></button><button class="swatch" data-color="#ff343d" style="background:#ff343d"></button><button class="swatch" data-color="#00b8ff" style="background:#00b8ff"></button><button class="swatch" data-color="#a66bff" style="background:#a66bff"></button><button class="swatch" data-color="#00e59b" style="background:#00e59b"></button></div></div>
-<div class="field"><label for="brightness">Độ sáng <output id="brightnessOut">85%</output></label><input id="brightness" type="range" min="10" max="100" value="85"></div>
-<div class="field"><label for="glow">Độ phát sáng <output id="glowOut">70%</output></label><input id="glow" type="range" min="0" max="100" value="70"></div>
-<div class="field"><label for="size">Kích thước bóng LED <output id="sizeOut">5</output></label><input id="size" type="range" min="2" max="9" value="5"></div>
-<div class="field"><label for="speed">Tốc độ <output id="speedOut">5</output></label><input id="speed" type="range" min="1" max="10" value="5"></div>
-<div class="field"><label>Preset nhanh</label><div class="preset-row"><button class="btn preset" data-preset="#ff343d">ROG RED</button><button class="btn preset" data-preset="#00b8ff">ICE BLUE</button><button class="btn preset" data-preset="#00e59b">MATRIX</button></div></div>
-<div class="control-actions"><button class="btn" id="reset">Reset</button><button class="btn primary" id="save">Export PNG</button></div>
-</div></div>
+<div class="av-head">
+ <div><div class="av-brand">AniMe <span>Studio</span></div><div class="av-device">WALL CREATIVE LAB &nbsp; / &nbsp; MATRIX DISPLAY EDITOR</div></div>
+ <div class="av-tabs" role="tablist" aria-label="Editor modes">
+  <button class="av-tab active" title="Animation mode" data-av-mode="animation">▧</button><button class="av-tab" title="Text effects" data-av-mode="text">≋</button><button class="av-tab" title="Audio mode" data-av-mode="audio">♫</button><button class="av-tab" title="System settings" data-av-mode="system">⚙</button>
+ </div>
+ <button class="av-apply" id="applyEffect">APPLY EFFECT</button>
+</div>
+<div class="av-workspace">
+ <div class="av-left">
+  <div class="av-toolbar">
+   <button class="av-tool" id="avImport" title="Import image">▧</button><input type="file" id="avFile" accept="image/png,image/jpeg,image/gif,image/webp" hidden>
+   <button class="av-tool" id="avZoomOut" title="Zoom out">−</button><button class="av-tool" id="avZoomIn" title="Zoom in">＋</button><span class="av-tool-sep"></span>
+   <button class="av-tool" id="avUndo" title="Undo">↶</button><button class="av-tool" id="avRedo" title="Redo">↷</button><button class="av-tool" id="avRotate" title="Rotate">⟳</button><span class="av-tool-sep"></span>
+   <label style="font-size:10px;color:#9da4b2;display:flex;align-items:center;gap:5px"><input type="checkbox" id="avOverlay" checked> LED overlay</label>
+   <span style="flex:1"></span><span style="font-size:9px;color:#777f8c">PREVIEW  /  16:7</span>
+  </div>
+  <div class="av-stage"><div class="av-screen"><canvas id="ledCanvas" width="960" height="420"></canvas></div><div class="av-stage-foot"><span>WALL MATRIX DISPLAY</span><span id="avZoomLabel">100%</span></div></div>
+  <div class="av-timeline">
+   <div class="av-timeline-head"><span>ANIMATION TIMELINE</span><div class="av-timeline-actions"><button id="avAddFrame">＋ ADD FRAME</button><button id="avDeleteFrame">− DELETE</button></div></div>
+   <div class="av-frames" id="avFrames"><button class="av-frame active"><div class="av-frame-preview"></div>FRAME 01 · 2.0s</button></div>
+   <div class="av-bottom-tools"><button id="avPlay">▶</button><button id="avFirst">|◀</button><button id="avLast">▶|</button><span>FRAME DURATION</span><input id="avDuration" type="range" min="1" max="10" value="2" style="max-width:110px;accent-color:#e8323d"><output id="avDurationOut">2.0s</output><span style="flex:1"></span><span id="avFrameCount">1 FRAME</span></div>
+  </div>
+ </div>
+ <aside class="av-side">
+  <div class="av-side-top"><span id="avSettingsTitle">ANIMATION SETTINGS</span><select class="av-mode-select" id="effect"><option value="scroll">Animation Mode</option><option value="pulse">Pulse</option><option value="glitch">Glitch</option><option value="wave">Wave</option><option value="static">Static</option></select></div>
+  <details class="av-accordion" open><summary>Content Library</summary><div class="av-accordion-body">
+   <div style="font-size:9px;color:#7f8795;margin:2px 0 10px">CHOOSE A STARTING PRESET</div>
+   <div class="av-library">
+    <button class="av-preset" data-message="WALL"><div class="av-preset-art">W</div><span>WALL LIGHT</span></button>
+    <button class="av-preset" data-message="ROG"><div class="av-preset-art">⌁</div><span>NEON TRACE</span></button>
+    <button class="av-preset" data-message="HELLO"><div class="av-preset-art">✳</div><span>PIXEL FLOW</span></button>
+   </div>
+   <div class="field"><label for="message">Custom content</label><input id="message" type="text" value="WALL STUDIO" maxlength="32"></div>
+   <button class="btn" id="avUpload" style="width:100%;border-radius:2px;font-size:10px">＋ IMPORT IMAGE / GIF</button>
+  </div></details>
+  <details class="av-accordion" open><summary>Text Effects</summary><div class="av-accordion-body">
+   <div class="av-toggle-row"><span>Enable text effects</span><input class="av-switch" type="checkbox" id="avTextToggle" checked></div>
+   <div class="field"><label for="avRows">Rows</label><select id="avRows"><option>1</option><option selected>2</option><option>3</option><option>5</option><option>6</option></select></div>
+   <div class="field"><label for="avFont">Font</label><select id="avFont"><option>Arial</option><option>Segoe UI</option><option>Verdana</option><option>Courier New</option></select></div>
+   <div class="field"><label for="avFontSize">Font size <output id="avFontSizeOut">76</output></label><input id="avFontSize" type="range" min="24" max="110" value="76"></div>
+   <div class="field"><label for="speed">Scroll speed <output id="speedOut">5</output></label><input id="speed" type="range" min="1" max="10" value="5"></div>
+  </div></details>
+  <details class="av-accordion" open><summary>LED & Animation Settings</summary><div class="av-accordion-body">
+   <div class="field"><label>LED color</label><div class="color-row"><button class="swatch selected" data-color="#f4f4f4" style="background:#f4f4f4"></button><button class="swatch" data-color="#ff343d" style="background:#ff343d"></button><button class="swatch" data-color="#00b8ff" style="background:#00b8ff"></button><button class="swatch" data-color="#a66bff" style="background:#a66bff"></button><button class="swatch" data-color="#00e59b" style="background:#00e59b"></button></div></div>
+   <div class="field"><label for="brightness">Brightness <output id="brightnessOut">85%</output></label><input id="brightness" type="range" min="10" max="100" value="85"></div>
+   <div class="field"><label for="glow">Glow <output id="glowOut">70%</output></label><input id="glow" type="range" min="0" max="100" value="70"></div>
+   <div class="field"><label for="size">LED size <output id="sizeOut">5</output></label><input id="size" type="range" min="2" max="9" value="5"></div>
+  </div></details>
+  <details class="av-accordion"><summary>Power & Display</summary><div class="av-accordion-body">
+   <div class="av-toggle-row"><span>Enable matrix preview</span><input class="av-switch" type="checkbox" checked></div>
+   <div class="av-toggle-row"><span>Show LED grid overlay</span><input class="av-switch" type="checkbox" id="avGridToggle" checked></div>
+   <div class="av-toggle-row"><span>Loop animation</span><input class="av-switch" type="checkbox" checked></div>
+  </div></details>
+ </aside>
+</div>
 </section>
 <footer>WALLPAPER IS AN ART OF SPACE. <span style="float:right">WALL STUDIO</span></footer>
 </main>
