@@ -458,7 +458,8 @@ function draw(now=performance.now()){
   for(let i=0;i<safeLines.length;i++){
    let x=effect==='scroll'?scrollOffset:w/2;
    if(effect==='glitch'&&glitchBurst)x+=(ledNoise(glitchBeat,i,5)-.5)*30;
-   mctx.fillText(safeLines[i],x,baseY+i*lineHeight,maxW);
+   if(effect==='scroll')mctx.fillText(safeLines[i],x,baseY+i*lineHeight);
+   else mctx.fillText(safeLines[i],x,baseY+i*lineHeight,maxW);
   }
  }
  const pixels=mctx.getImageData(0,0,w,h).data,base=hexRgb(color),overlay=true;
