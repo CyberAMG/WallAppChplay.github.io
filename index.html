@@ -290,8 +290,6 @@ let raf=0, lastPaint=0, start=performance.now(), color='#f4f4f4', imageSource=nu
 let zoom=100, rotated=false, frames=[], currentFrame=0, frameTimer=null, recorder=null, recordChunks=[];
 const canvas=$('ledCanvas'),ctx=canvas.getContext('2d',{alpha:false});
 const mask=document.createElement('canvas');mask.width=canvas.width;mask.height=canvas.height;
-const socketLayer=document.createElement('canvas');socketLayer.width=canvas.width;socketLayer.height=canvas.height;
-let socketKey='';
 const mctx=mask.getContext('2d',{willReadFrequently:true});
 const defaults={message:'WALL STUDIO',effect:'scroll',brightness:85,glow:70,size:5,speed:5,fontSize:76,font:'Orbitron',rows:'2',duration:2};
 function setMenu(open){zone.classList.toggle('open',open);zone.classList.remove('hover-open');}
@@ -387,26 +385,7 @@ function draw(now=performance.now()){
  const cols=84,rows=28,left=28,right=w-28,top=36,bottom=h-36;
  const sx=(right-left)/(cols-1),sy=(bottom-top)/(rows-1),pitch=Math.min(sx,sy);
  const radius=Math.min(pitch*.44,2.75+dot*.29);
- const key=[w,h,cols,rows,dot].join(':');
- if(socketKey!==key){
-  const sctx=socketLayer.getContext('2d');socketLayer.width=w;socketLayer.height=h;
-  sctx.fillStyle='#000';sctx.fillRect(0,0,w,h);
-  const plate=sctx.createLinearGradient(0,0,0,h);plate.addColorStop(0,'#101010');plate.addColorStop(.5,'#050505');plate.addColorStop(1,'#030303');
-  sctx.fillStyle=plate;sctx.fillRect(10,12,w-20,h-24);
-  sctx.strokeStyle='rgba(170,170,170,.12)';sctx.lineWidth=1;sctx.strokeRect(10.5,12.5,w-21,h-25);
-  for(let row=0;row<rows;row++)for(let col=0;col<cols;col++){
-   const x=left+col*sx,y=top+row*sy,r=radius;
-   sctx.beginPath();sctx.fillStyle='#020202';sctx.arc(x,y,r+1.7,0,Math.PI*2);sctx.fill();
-   const socket=sctx.createRadialGradient(x-r*.25,y-r*.3,.1,x,y,r+1.5);
-   socket.addColorStop(0,'#343434');socket.addColorStop(.48,'#191919');socket.addColorStop(1,'#050505');
-   sctx.beginPath();sctx.fillStyle=socket;sctx.arc(x,y,r+1.15,0,Math.PI*2);sctx.fill();
-   const glass=sctx.createRadialGradient(x-r*.28,y-r*.34,.1,x,y,r);
-   glass.addColorStop(0,'rgba(130,130,130,.22)');glass.addColorStop(.58,'rgba(60,60,60,.16)');glass.addColorStop(1,'rgba(12,12,12,.9)');
-   sctx.beginPath();sctx.fillStyle=glass;sctx.arc(x,y,r,0,Math.PI*2);sctx.fill();
-  }
-  socketKey=key;
- }
- ctx.fillStyle='#000';ctx.fillRect(0,0,w,h);
+ ctx.globalAlpha=1;ctx.fillStyle='#000';ctx.fillRect(0,0,w,h);
  mctx.clearRect(0,0,w,h);
  const text=($('message').value||' ').toUpperCase(),fontSize=+$('avFontSize').value;
  mctx.font='800 '+fontSize+'px "'+$('avFont').value+'",sans-serif';mctx.textAlign='center';mctx.textBaseline='middle';mctx.fillStyle='#fff';
@@ -462,22 +441,19 @@ function draw(now=performance.now()){
    if(noise<.035)flicker=.08;
    if(micro>.992)flicker=Math.min(1.35,flicker+.34);
    const a=Math.min(1,brightness*pulse*level*flicker),rgb=base;
-   // Controlled halo: close to the lens, never a large neon cloud.
+   // Fast LED rendering: simple fills instead of thousands of per-frame gradients.
    if(glow>0){
-    const halo=ctx.createRadialGradient(x,y,r*.35,x,y,r*(1.5+glow*.9));
-    halo.addColorStop(0,'rgba('+rgb.join(',')+','+(a*.19*glow)+')');
-    halo.addColorStop(.55,'rgba('+rgb.join(',')+','+(a*.055*glow)+')');
-    halo.addColorStop(1,'rgba('+rgb.join(',')+',0)');
-    ctx.beginPath();ctx.fillStyle=halo;ctx.arc(x,y,r*(1.5+glow*.9),0,Math.PI*2);ctx.fill();
+    ctx.globalAlpha=a*.10*glow;
+    ctx.fillStyle='rgb('+rgb.join(',')+')';
+    ctx.beginPath();ctx.arc(x,y,r*(1.35+glow*.45),0,Math.PI*2);ctx.fill();
    }
-   const lens=ctx.createRadialGradient(x-r*.32,y-r*.38,.1,x,y,r);
-   lens.addColorStop(0,'rgba(255,255,255,'+(a*.94)+')');
-   lens.addColorStop(.19,'rgba('+rgb.join(',')+','+(a*.98)+')');
-   lens.addColorStop(.68,'rgba('+Math.round(rgb[0]*.88)+','+Math.round(rgb[1]*.88)+','+Math.round(rgb[2]*.88)+','+(a*.98)+')');
-   lens.addColorStop(1,'rgba('+Math.round(rgb[0]*.34)+','+Math.round(rgb[1]*.34)+','+Math.round(rgb[2]*.34)+','+(a*.95)+')');
-   ctx.beginPath();ctx.fillStyle=lens;ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
-   ctx.beginPath();ctx.fillStyle='rgba(255,255,255,'+(a*.66)+')';ctx.ellipse(x-r*.28,y-r*.34,r*.23,Math.max(.35,r*.095),-.5,0,Math.PI*2);ctx.fill();
-   ctx.beginPath();ctx.strokeStyle='rgba(255,255,255,'+(a*.18)+')';ctx.lineWidth=.55;ctx.arc(x,y,r*.78,Math.PI*1.12,Math.PI*1.78);ctx.stroke();
+   ctx.globalAlpha=a;
+   ctx.fillStyle='rgb('+rgb.join(',')+')';
+   ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
+   ctx.globalAlpha=a*.62;
+   ctx.fillStyle='#ffffff';
+   ctx.beginPath();ctx.ellipse(x-r*.28,y-r*.34,r*.22,Math.max(.3,r*.09),-.5,0,Math.PI*2);ctx.fill();
+   ctx.globalAlpha=1;
   }
 
  }
