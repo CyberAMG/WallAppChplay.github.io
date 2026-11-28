@@ -430,6 +430,18 @@ function draw(now=performance.now()){
  }
  const pixels=mctx.getImageData(0,0,w,h).data,base=hexRgb(color),overlay=$('avOverlay').checked;
  const pulse=effect==='pulse'?.72+.28*(.5+.5*Math.sin(t*3.1)):effect==='breathe'?.58+.42*(.5+.5*Math.sin(t*1.35)):1;
+ if(!overlay){
+  // Overlay OFF means a clean, continuous display: no socket plate, LED lenses, rims or grid points.
+  ctx.fillStyle='#030406';ctx.fillRect(0,0,w,h);
+  ctx.save();
+  ctx.globalAlpha=Math.min(1,brightness*pulse);
+  ctx.drawImage(mask,0,0);
+  ctx.globalCompositeOperation='source-atop';
+  ctx.fillStyle=color;ctx.fillRect(0,0,w,h);
+  ctx.restore();
+  raf=requestAnimationFrame(draw);
+  return;
+ }
  for(let row=0;row<rows;row++)for(let col=0;col<cols;col++){
   const x=left+col*sx,y=top+row*sy;
   let sampleY=y;
