@@ -236,7 +236,6 @@ body.menu-visible main{filter:brightness(.65);pointer-events:none}
    <button class="av-tool" id="avImport" title="Import image">▧</button><input type="file" id="avFile" accept="image/png,image/jpeg,image/gif,image/webp" hidden>
    <button class="av-tool" id="avZoomOut" title="Zoom out">−</button><button class="av-tool" id="avZoomIn" title="Zoom in">＋</button><span class="av-tool-sep"></span>
    <button class="av-tool" id="avUndo" title="Undo">↶</button><button class="av-tool" id="avRedo" title="Redo">↷</button><button class="av-tool" id="avRotate" title="Rotate">⟳</button><span class="av-tool-sep"></span>
-   <label style="font-size:10px;color:#9da4b2;display:flex;align-items:center;gap:5px"><input type="checkbox" id="avOverlay" checked> LED overlay</label>
    <span style="flex:1"></span><button class="av-tool" id="avReset" title="Reset">⟲</button><button class="av-tool" id="avExportPng" title="Export PNG">↓ PNG</button><button class="av-tool" id="avRecord" title="Record WebM">● REC</button>
   </div>
   <div class="av-stage"><div class="av-screen"><canvas id="ledCanvas" width="960" height="420"></canvas></div><div class="av-stage-foot"><span>WALL MATRIX DISPLAY</span><span id="avZoomLabel">100%</span></div></div>
@@ -272,8 +271,7 @@ body.menu-visible main{filter:brightness(.65);pointer-events:none}
    <div class="field"><label for="size">Pixel scale <output id="sizeOut">5</output></label><input id="size" type="range" min="2" max="9" value="5"></div>
   </div></details>
   <details class="av-accordion"><summary>Power & Display</summary><div class="av-accordion-body">
-   <div class="av-toggle-row"><span>Enable matrix preview</span><input class="av-switch" type="checkbox" id="avPreviewToggle" checked></div>
-   <div class="av-toggle-row"><span>Show LED grid overlay</span><input class="av-switch" type="checkbox" id="avGridToggle" checked></div>
+   <div class="av-toggle-row"><span>LED Power</span><input class="av-switch" type="checkbox" id="avPreviewToggle" checked></div>
    <div class="av-toggle-row"><span>Loop animation</span><input class="av-switch" type="checkbox" id="avLoopToggle" checked></div>
   </div></details>
  </aside>
@@ -429,10 +427,10 @@ function draw(now=performance.now()){
   if(effect==='glitch'&&glitchBurst)x+=Math.sin(t*91)*13+Math.sin(t*37)*5;
   mctx.fillText(text,x,h/2);
  }
- const pixels=mctx.getImageData(0,0,w,h).data,base=hexRgb(color),overlay=$('avOverlay').checked;
+ const pixels=mctx.getImageData(0,0,w,h).data,base=hexRgb(color),overlay=true;
  const pulse=effect==='pulse'?.72+.28*(.5+.5*Math.sin(t*3.1)):effect==='breathe'?.58+.42*(.5+.5*Math.sin(t*1.35)):1;
- if(!overlay){
-  // Overlay OFF is a true hardware-off state: the complete preview is pure black.
+ if(!$('avPreviewToggle').checked){
+  // LED Power OFF: complete LED panel is pure black; no text or residual light.
   ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
   ctx.fillStyle='#000000';ctx.fillRect(0,0,w,h);
   raf=requestAnimationFrame(draw);return;
@@ -517,9 +515,7 @@ $('avFile').addEventListener('change',e=>{
 $('avZoomIn').addEventListener('click',()=>{zoom=Math.min(160,zoom+10);$('avZoomLabel').textContent=zoom+'%';canvas.style.transform='scale('+zoom/100+')'+(rotated?' rotate(180deg)':'');});
 $('avZoomOut').addEventListener('click',()=>{zoom=Math.max(60,zoom-10);$('avZoomLabel').textContent=zoom+'%';canvas.style.transform='scale('+zoom/100+')'+(rotated?' rotate(180deg)':'');});
 $('avRotate').addEventListener('click',()=>{rotated=!rotated;canvas.style.transform='scale('+zoom/100+')'+(rotated?' rotate(180deg)':'');});
-$('avOverlay').addEventListener('change',()=>{$('avGridToggle').checked=$('avOverlay').checked;lastPaint=0;draw();});
-$('avGridToggle').addEventListener('change',()=>{$('avOverlay').checked=$('avGridToggle').checked;lastPaint=0;draw();});
-$('avPreviewToggle').addEventListener('change',()=>{document.querySelector('.av-screen').style.opacity=$('avPreviewToggle').checked?'1':'.12';});
+$('avPreviewToggle').addEventListener('change',()=>{lastPaint=0;draw();});
 document.querySelectorAll('[data-av-mode]').forEach(b=>b.addEventListener('click',()=>{
  document.querySelectorAll('[data-av-mode]').forEach(x=>x.classList.toggle('active',x===b));
  const mode=b.dataset.avMode;
