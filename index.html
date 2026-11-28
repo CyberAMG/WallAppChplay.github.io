@@ -375,14 +375,16 @@ function checkpoint(){
 let history=[],historyIndex=-1;
 function change(){draw();if(frames.length)saveFrame(false,false);$('applyEffect').textContent='LIVE PREVIEW · ON';}
 function hexRgb(hex){const n=parseInt(hex.slice(1),16);return[(n>>16)&255,(n>>8)&255,n&255];}
+function ledNoise(col,row,bucket){let n=((col*73856093)^(row*19349663)^(bucket*83492791))>>>0;n=Math.imul(n^(n>>>13),1274126177)>>>0;return n/4294967295;}
 function draw(now=performance.now()){
  cancelAnimationFrame(raf);raf=0;
  if(document.hidden)return;
- if(now-lastPaint<32 && ['scroll','pulse','glitch','wave','breathe','scan'].includes($('effect').value)){raf=requestAnimationFrame(draw);return;}
+ if(now-lastPaint<32){raf=requestAnimationFrame(draw);return;}
  lastPaint=now;
  if(!custom.classList.contains('active'))return;
  const w=canvas.width,h=canvas.height,t=(now-start)/1000;
  const effect=$('effect').value,brightness=+$('brightness').value/100,glow=+$('glow').value/100,dot=+$('size').value;
+ const flickerBucket=Math.floor(now/72),glitchBurst=(now%2300)<145;
  const cols=84,rows=28,left=28,right=w-28,top=36,bottom=h-36;
  const sx=(right-left)/(cols-1),sy=(bottom-top)/(rows-1),pitch=Math.min(sx,sy);
  const radius=Math.min(pitch*.44,2.75+dot*.29);
@@ -436,12 +438,17 @@ function draw(now=performance.now()){
   const alpha=pixels[(iy*w+ix)*4+3]/255;
   let level=alpha;
   if(effect==='scan'&&alpha>.12){const scan=(t*18)%(h+60)-30;level*=.48+.52*Math.max(0,1-Math.abs(y-scan)/55);}
-  if(effect==='glitch'&&alpha>.12&&Math.floor(t*5)%23===0&&row%4===0)level*=.42;
+  if(effect==='glitch'&&alpha>.12&&glitchBurst&&row%3===0)level*=.24;
+  if(effect==='glitch'&&alpha>.12&&glitchBurst&&row%5===1)level=Math.min(1,level*1.35);
   const active=level>.14;
   const r=radius;
   // Socket and inactive lens are cached in socketLayer; only active LEDs are painted per frame.
   if(active){
-   const a=Math.min(1,brightness*pulse*level),rgb=base;
+   const noise=ledNoise(col,row,flickerBucket),micro=ledNoise(col+41,row+17,flickerBucket+3);
+   let flicker=.62+noise*.38;
+   if(noise<.035)flicker=.08;
+   if(micro>.992)flicker=Math.min(1.35,flicker+.34);
+   const a=Math.min(1,brightness*pulse*level*flicker),rgb=base;
    // Controlled halo: close to the lens, never a large neon cloud.
    if(glow>0){
     const halo=ctx.createRadialGradient(x,y,r*.35,x,y,r*(1.5+glow*.9));
@@ -461,7 +468,7 @@ function draw(now=performance.now()){
   }
   if(overlay&&col%4===0&&row%4===0){ctx.beginPath();ctx.fillStyle='rgba(190,200,215,.045)';ctx.arc(x,y,r+2.6,0,Math.PI*2);ctx.fill();}
  }
- if(['scroll','pulse','glitch','wave','breathe','scan'].includes(effect))raf=requestAnimationFrame(draw);
+ raf=requestAnimationFrame(draw);
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelAnimationFrame(raf);raf=0;}else if(custom.classList.contains('active')){start=performance.now();draw();}});
 function downloadBlob(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);}
