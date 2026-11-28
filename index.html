@@ -444,11 +444,6 @@ function draw(now=performance.now()){
    ctx.beginPath();ctx.fillStyle=lens;ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
    ctx.beginPath();ctx.fillStyle='rgba(255,255,255,'+(a*.66)+')';ctx.ellipse(x-r*.28,y-r*.34,r*.23,Math.max(.35,r*.095),-.5,0,Math.PI*2);ctx.fill();
    ctx.beginPath();ctx.strokeStyle='rgba(255,255,255,'+(a*.18)+')';ctx.lineWidth=.55;ctx.arc(x,y,r*.78,Math.PI*1.12,Math.PI*1.78);ctx.stroke();
-  }else{
-   const glass=ctx.createRadialGradient(x-r*.28,y-r*.34,.1,x,y,r);
-   glass.addColorStop(0,'rgba(126,139,157,.27)');glass.addColorStop(.58,'rgba(57,67,81,.19)');glass.addColorStop(1,'rgba(12,16,22,.9)');
-   ctx.beginPath();ctx.fillStyle=glass;ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
-   ctx.beginPath();ctx.strokeStyle='rgba(183,195,211,.13)';ctx.lineWidth=.5;ctx.arc(x,y,r*.78,Math.PI*1.1,Math.PI*1.8);ctx.stroke();
   }
   if(overlay&&col%4===0&&row%4===0){ctx.beginPath();ctx.fillStyle='rgba(190,200,215,.045)';ctx.arc(x,y,r+2.6,0,Math.PI*2);ctx.fill();}
  }
