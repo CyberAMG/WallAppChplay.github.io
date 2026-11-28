@@ -31,6 +31,31 @@
 @media(max-width:850px){.gallery{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:175px}.wall:first-child{grid-column:span 2}.wall:nth-child(4){grid-row:span 1}.app.nav-open .main{padding-left:20px}.sidebar{box-shadow:15px 0 60px #0009}}
 @media(max-width:520px){.main{padding:22px 16px 50px}.topbar{margin-bottom:58px}.gallery{gap:9px;grid-auto-rows:150px}.wall:first-child{height:300px}.wall-title{left:12px;bottom:12px}.hero p{font-size:12px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;scroll-behavior:auto!important}}
+
+/* AniMe-inspired matrix studio upgrade */
+.custom-head{display:flex;align-items:end;justify-content:space-between;gap:20px}.custom-head:after{content:"MATRIX ENGINE / ONLINE";font-size:9px;letter-spacing:.18em;color:#8d8d8d;border:1px solid #333;padding:10px 13px;border-radius:5px;white-space:nowrap}
+.studio{grid-template-columns:minmax(0,1.65fr) minmax(290px,.75fr);gap:18px}
+.preview-panel,.control-panel{background:linear-gradient(145deg,#111,#070707 65%);border-color:#303030;box-shadow:0 18px 55px #0008}
+.panel-label{display:flex;align-items:center;justify-content:space-between;color:#aaa}.panel-label:after{content:"● LIVE";color:#b7ffcf;font-size:8px;letter-spacing:.12em}
+.led-stage{padding:20px;background:radial-gradient(ellipse at 50% 45%,#202020 0,#090909 65%);border:1px solid #3a3a3a;box-shadow:inset 0 0 35px #000}
+#led-canvas{aspect-ratio:16/7;border:1px solid #242424;box-shadow:0 0 0 5px #080808,0 12px 35px #000;background:#020202}
+.stage-foot span:last-child{color:#b7ffcf}.control-panel{position:sticky;top:18px}
+.control-tabs{display:flex;gap:5px;margin:0 0 20px;padding:4px;background:#050505;border:1px solid #292929;border-radius:8px}
+.control-tabs button{flex:1;border:0;border-radius:5px;padding:9px 4px;background:transparent;color:#777;font-size:9px;letter-spacing:.1em;cursor:pointer}
+.control-tabs button.active{background:#252525;color:#fff}
+.control-group{margin-bottom:17px}.control-group label{display:flex;justify-content:space-between;gap:8px;color:#c4c4c4;font-size:10px;letter-spacing:.04em}
+.control-group label output{color:#fff;font-variant-numeric:tabular-nums}
+.control-group input[type=range]{height:3px;cursor:pointer}
+.control-group select,.control-group input[type=text]{background:#080808;border-color:#363636;border-radius:5px}
+.swatches{gap:12px;align-items:center}.swatch{width:21px;height:21px;border:1px solid #666;box-shadow:inset 0 0 5px #0008}
+.preset-row{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 0 18px}
+.preset{padding:9px 4px;border:1px solid #303030;border-radius:5px;background:#0b0b0b;color:#aaa;font-size:9px;cursor:pointer}
+.preset:hover,.preset.active{border-color:#aaa;color:#fff;background:#1a1a1a}
+.control-divider{height:1px;background:#242424;margin:18px 0}
+.action-btn{border-radius:5px;letter-spacing:.14em}.action-btn.secondary{border-radius:5px}
+.hint{border-left:2px solid #555;padding-left:10px}
+@media(max-width:850px){.custom-head{display:block}.custom-head:after{display:inline-block;margin-top:16px}.control-panel{position:static}}
+
 </style>
 </head>
 <body>
@@ -70,13 +95,20 @@
     <div class="custom-head"><div class="eyebrow">WALL CREATIVE LAB</div><h1>Make it <span style="color:#555">yours.</span></h1><p>Build a dot-matrix wallpaper inspired by laptop LED panels and pixel displays.</p></div>
     <div class="studio">
       <div class="preview-panel"><div class="panel-label">LIVE LED MATRIX PREVIEW</div><div class="led-stage"><canvas id="led-canvas" width="960" height="420"></canvas></div><div class="stage-foot"><span>DOT MATRIX / 16:7</span><span>LIVE PREVIEW</span></div><p class="hint">Your design is rendered as individual light cells. Try scrolling text, glitch or pulse effects, then save the still preview as an image.</p></div>
-      <div class="control-panel"><div class="panel-label">DESIGN CONTROLS</div>
+      <div class="control-panel"><div class="panel-label">MATRIX CONTROL CENTER</div>
+        <div class="control-tabs"><button class="active" type="button">DISPLAY</button><button type="button" onclick="document.getElementById('led-effect').focus()">EFFECTS</button><button type="button" onclick="document.getElementById('led-color-title').scrollIntoView({behavior:'smooth',block:'center'})">LIGHTING</button></div>
+        <div class="panel-label">QUICK PRESETS</div><div class="preset-row"><button class="preset active" data-preset="rog">ROG RED</button><button class="preset" data-preset="ice">ICE BLUE</button><button class="preset" data-preset="matrix">MATRIX</button></div>
         <div class="control-group"><label for="led-text">Your message</label><input id="led-text" type="text" maxlength="32" value="WALL STUDIO"></div>
         <div class="control-group"><label for="led-effect">Animation effect</label><select id="led-effect"><option value="scroll">Scrolling text</option><option value="glitch">Glitch</option><option value="pulse">Pulse</option><option value="static">Static</option><option value="wave">Wave</option></select></div>
         <div class="control-group"><label for="led-font">Typography</label><select id="led-font"><option value="Arial">ROG-style bold</option><option value="monospace">Pixel / Monospace</option><option value="Impact">Impact</option><option value="Georgia">Serif</option></select></div>
-        <div class="control-group"><label>LED color</label><div class="swatches"><button class="swatch selected" data-color="#f4f4f4" style="background:#f4f4f4" aria-label="White"></button><button class="swatch" data-color="#ff3030" style="background:#ff3030" aria-label="Red"></button><button class="swatch" data-color="#00aaff" style="background:#00aaff" aria-label="Blue"></button><button class="swatch" data-color="#b44cff" style="background:#b44cff" aria-label="Purple"></button><button class="swatch" data-color="#00e58a" style="background:#00e58a" aria-label="Green"></button></div></div>
+        <div class="control-group"><label id="led-color-title">LED color</label><div class="swatches"><button class="swatch selected" data-color="#f4f4f4" style="background:#f4f4f4" aria-label="White"></button><button class="swatch" data-color="#ff3030" style="background:#ff3030" aria-label="Red"></button><button class="swatch" data-color="#00aaff" style="background:#00aaff" aria-label="Blue"></button><button class="swatch" data-color="#b44cff" style="background:#b44cff" aria-label="Purple"></button><button class="swatch" data-color="#00e58a" style="background:#00e58a" aria-label="Green"></button></div></div>
         <div class="control-group"><label for="led-speed">Animation speed</label><input id="led-speed" type="range" min="1" max="10" value="5"><div class="control-row"><span>Slow</span><span>Fast</span></div></div>
-        <div class="control-group"><label for="led-size">LED dot size</label><input id="led-size" type="range" min="2" max="9" value="5"><div class="control-row"><span>Fine</span><span>Large</span></div></div>
+        <div class="control-group"><label for="led-size">LED dot size <output id="size-out">5</output></label><input id="led-size" type="range" min="2" max="9" value="5"><div class="control-row"><span>Fine</span><span>Large</span></div></div>
+        <div class="control-group"><label for="led-bright">LED brightness <output id="bright-out">85%</output></label><input id="led-bright" type="range" min="10" max="100" value="85"></div>
+        <div class="control-group"><label for="led-glow">Glow intensity <output id="glow-out">70%</output></label><input id="led-glow" type="range" min="0" max="100" value="70"></div>
+        <div class="control-group"><label for="led-density">Matrix density <output id="density-out">3.1</output></label><input id="led-density" type="range" min="2" max="5" step=".1" value="3.1"></div>
+        <div class="control-group"><label for="led-direction">Motion direction</label><select id="led-direction"><option value="left">Left to right / reverse</option><option value="right">Right to left</option><option value="bounce">Bounce</option></select></div>
+        <div class="control-divider"></div>
         <button class="action-btn" id="led-save">SAVE PREVIEW PNG</button><button class="action-btn secondary" id="led-reset">RESET DESIGN</button>
       </div>
     </div>
@@ -96,12 +128,39 @@ cards.forEach(card=>{card.addEventListener('click',e=>{if(e.target.closest('.hea
 document.getElementById('close').addEventListener('click',()=>document.getElementById('preview').classList.remove('show'));document.getElementById('preview').addEventListener('click',e=>{if(e.target.id==='preview')e.currentTarget.classList.remove('show')});
 const customNav=document.getElementById('custom-nav'),home=document.getElementById('home-view'),customPage=document.getElementById('custom-page');
 function showCustom(){home.classList.add('hidden');customPage.classList.add('active');customNav.classList.add('active');nav.forEach(x=>x.classList.remove('active'));app.classList.remove('nav-open');}
+function showHome(filterValue='All'){customPage.classList.remove('active');home.classList.remove('hidden');filter(filterValue);app.classList.remove('nav-open')}
 customNav.addEventListener('click',showCustom);
+nav.filter(x=>x.dataset.filter).forEach(x=>x.addEventListener('click',()=>showHome(x.dataset.filter)));
 const canvas=document.getElementById('led-canvas'),ctx=canvas.getContext('2d');let ledColor='#f4f4f4',frame=0;
-function drawLed(){const w=canvas.width,h=canvas.height;ctx.clearRect(0,0,w,h);ctx.fillStyle='#030303';ctx.fillRect(0,0,w,h);const message=document.getElementById('led-text').value||' ';const effect=document.getElementById('led-effect').value;const font=document.getElementById('led-font').value;const speed=Number(document.getElementById('led-speed').value);const dot=Number(document.getElementById('led-size').value);const step=dot*3.1;ctx.font='900 100px '+font;ctx.textAlign='left';ctx.textBaseline='middle';const tw=ctx.measureText(message).width;let x=(w-tw)/2;if(effect==='scroll')x=w-((frame*speed*1.3)%(w+tw));if(effect==='glitch')x+=(Math.random()>.92?(Math.random()-.5)*35:0);ctx.save();ctx.globalAlpha=effect==='pulse'?.45+.55*(.5+.5*Math.sin(frame*.06)):1;ctx.shadowColor=ledColor;ctx.shadowBlur=14;ctx.fillStyle=ledColor;ctx.fillText(message,x,h/2);ctx.restore();const image=ctx.getImageData(0,0,w,h).data;ctx.clearRect(0,0,w,h);ctx.fillStyle='#030303';ctx.fillRect(0,0,w,h);for(let yy=step/2;yy<h;yy+=step){for(let xx=step/2;xx<w;xx+=step){const i=(Math.floor(yy)*w+Math.floor(xx))*4;const lum=(image[i]+image[i+1]+image[i+2])/765;if(lum>.08){let a=Math.min(1,lum*1.5);if(effect==='wave')a*=.35+.65*(.5+.5*Math.sin(xx*.025+frame*.07));ctx.beginPath();ctx.arc(xx,yy,dot/2,0,Math.PI*2);ctx.globalAlpha=a;ctx.fillStyle=ledColor;ctx.shadowColor=ledColor;ctx.shadowBlur=effect==='glitch'?Math.random()*13:9;ctx.fill();}}}ctx.globalAlpha=1;ctx.shadowBlur=0;frame++;requestAnimationFrame(drawLed)}
+function drawLed(){
+ const w=canvas.width,h=canvas.height;ctx.clearRect(0,0,w,h);ctx.fillStyle='#020202';ctx.fillRect(0,0,w,h);
+ const message=document.getElementById('led-text').value||' ';const effect=document.getElementById('led-effect').value;const font=document.getElementById('led-font').value;
+ const speed=Number(document.getElementById('led-speed').value),dot=Number(document.getElementById('led-size').value),density=Number(document.getElementById('led-density').value);
+ const brightness=Number(document.getElementById('led-bright').value)/100,glow=Number(document.getElementById('led-glow').value)/100,step=dot*density;
+ const direction=document.getElementById('led-direction').value;
+ const off=document.createElement('canvas');off.width=w;off.height=h;const ox=off.getContext('2d');ox.clearRect(0,0,w,h);
+ ox.font='900 100px '+font;ox.textAlign='left';ox.textBaseline='middle';const tw=ox.measureText(message).width;
+ let x=(w-tw)/2;if(effect==='scroll'){let p=(frame*speed*1.3)%(w+tw);x=direction==='right'?-tw+p:direction==='bounce'?Math.abs((p%(2*(w+tw)))-(w+tw))-tw:w-p;}
+ if(effect==='glitch'&&Math.random()>.91)x+=(Math.random()-.5)*40;
+ ox.save();ox.globalAlpha=effect==='pulse'?.25+.75*(.5+.5*Math.sin(frame*.06)):1;ox.fillStyle='#fff';ox.fillText(message,x,h/2);ox.restore();
+ const pix=ox.getImageData(0,0,w,h).data;
+ for(let yy=step/2;yy<h;yy+=step){for(let xx=step/2;xx<w;xx+=step){
+  const i=(Math.floor(yy)*w+Math.floor(xx))*4;let lum=pix[i]/255;if(lum<.08)continue;
+  if(effect==='wave')lum*=.25+.75*(.5+.5*Math.sin(xx*.025+frame*.07));
+  if(effect==='glitch'&&Math.random()>.94)lum=0;
+  const a=Math.min(1,lum*brightness*1.45);
+  // dark LED lens + bright core + soft optical bloom
+  ctx.beginPath();ctx.arc(xx,yy,dot*.72,0,Math.PI*2);ctx.fillStyle='#17191b';ctx.globalAlpha=.95;ctx.fill();
+  ctx.beginPath();ctx.arc(xx,yy,dot*.43,0,Math.PI*2);ctx.fillStyle=ledColor;ctx.globalAlpha=a;ctx.shadowColor=ledColor;ctx.shadowBlur=glow*18;ctx.fill();
+  ctx.beginPath();ctx.arc(xx-dot*.1,yy-dot*.1,Math.max(.65,dot*.12),0,Math.PI*2);ctx.fillStyle='#fff';ctx.globalAlpha=a*.8;ctx.shadowBlur=0;ctx.fill();
+ }}}
+ ctx.globalAlpha=1;ctx.shadowBlur=0;frame++;requestAnimationFrame(drawLed)
+}
 document.querySelectorAll('.swatch').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.swatch').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');ledColor=b.dataset.color}));
+['led-size','led-bright','led-glow','led-density'].forEach(id=>{const el=document.getElementById(id),out=document.getElementById(({ 'led-size':'size-out','led-bright':'bright-out','led-glow':'glow-out','led-density':'density-out'})[id]);el.addEventListener('input',()=>out.textContent=id==='led-size'?el.value:id==='led-density'?Number(el.value).toFixed(1):el.value+'%')});
+document.querySelectorAll('.preset').forEach(p=>p.addEventListener('click',()=>{document.querySelectorAll('.preset').forEach(x=>x.classList.remove('active'));p.classList.add('active');const colors={rog:'#ff3030',ice:'#00aaff',matrix:'#00e58a'};ledColor=colors[p.dataset.preset];document.querySelectorAll('.swatch').forEach(x=>x.classList.toggle('selected',x.dataset.color===ledColor));}));
 document.getElementById('led-save').addEventListener('click',()=>{const a=document.createElement('a');a.download='wall-custom-preview.png';a.href=canvas.toDataURL('image/png');a.click()});
-document.getElementById('led-reset').addEventListener('click',()=>{document.getElementById('led-text').value='WALL STUDIO';document.getElementById('led-effect').value='scroll';document.getElementById('led-font').value='Arial';document.getElementById('led-speed').value=5;document.getElementById('led-size').value=5;ledColor='#f4f4f4';document.querySelectorAll('.swatch').forEach((x,i)=>x.classList.toggle('selected',i===0))});
+document.getElementById('led-reset').addEventListener('click',()=>{document.getElementById('led-text').value='WALL STUDIO';document.getElementById('led-effect').value='scroll';document.getElementById('led-font').value='Arial';document.getElementById('led-speed').value=5;document.getElementById('led-size').value=5;document.getElementById('led-bright').value=85;document.getElementById('led-glow').value=70;document.getElementById('led-density').value=3.1;document.getElementById('led-direction').value='left';ledColor='#f4f4f4';document.querySelectorAll('.swatch').forEach((x,i)=>x.classList.toggle('selected',i===0))});
 drawLed();
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){document.getElementById('preview').classList.remove('show');app.classList.remove('nav-open')}});
 })();
