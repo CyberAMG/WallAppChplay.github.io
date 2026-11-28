@@ -373,6 +373,31 @@ let history=[],historyIndex=-1;
 function change(){draw();if(frames.length)saveFrame(false,false);$('applyEffect').textContent='LIVE PREVIEW · ON';}
 function hexRgb(hex){const n=parseInt(hex.slice(1),16);return[(n>>16)&255,(n>>8)&255,n&255];}
 function ledNoise(col,row,bucket){let n=((col*73856093)^(row*19349663)^(bucket*83492791))>>>0;n=Math.imul(n^(n>>>13),1274126177)>>>0;return n/4294967295;}
+let ledSpriteCache={key:'',canvas:null};
+function getLedSprite(radius,color,glow){
+ const key=color+':'+Math.round(radius*10)+':'+Math.round(glow*20);
+ if(ledSpriteCache.key===key&&ledSpriteCache.canvas)return ledSpriteCache.canvas;
+ const s=document.createElement('canvas');s.width=s.height=64;
+ const g=s.getContext('2d'),rgb=hexRgb(color),col='rgb('+rgb.join(',')+')';
+ let halo=g.createRadialGradient(32,32,7,32,32,31);
+ halo.addColorStop(0,'rgba('+rgb.join(',')+','+(.16+.18*glow)+')');
+ halo.addColorStop(.55,'rgba('+rgb.join(',')+','+(.06+.08*glow)+')');
+ halo.addColorStop(1,'rgba('+rgb.join(',')+',0)');
+ g.fillStyle=halo;g.fillRect(0,0,64,64);
+ g.beginPath();g.arc(32,32,18.5,0,Math.PI*2);
+ g.fillStyle='#17191d';g.fill();
+ g.lineWidth=1.4;g.strokeStyle='rgba(190,198,210,.42)';g.stroke();
+ let lens=g.createRadialGradient(26,25,1,32,33,16);
+ lens.addColorStop(0,'#ffffff');
+ lens.addColorStop(.16,col);
+ lens.addColorStop(.58,col);
+ lens.addColorStop(.84,'rgba('+rgb.join(',')+',.82)');
+ lens.addColorStop(1,'#24272d');
+ g.beginPath();g.arc(32,32,16.4,0,Math.PI*2);g.fillStyle=lens;g.fill();
+ g.beginPath();g.arc(27,26,3.2,0,Math.PI*2);g.fillStyle='rgba(255,255,255,.88)';g.fill();
+ g.beginPath();g.ellipse(37,38,4.3,1.7,-.65,0,Math.PI*2);g.fillStyle='rgba(255,255,255,.25)';g.fill();
+ ledSpriteCache={key,canvas:s};return s;
+}
 function draw(now=performance.now()){
  cancelAnimationFrame(raf);raf=0;
  if(document.hidden)return;
@@ -384,7 +409,7 @@ function draw(now=performance.now()){
  const flickerBucket=Math.floor(now/47),glitchTick=Math.floor(t*31),glitchBeat=Math.floor(t*3.7),glitchLocal=(t*3.7)%1,glitchChance=ledNoise(glitchBeat,19,7),glitchBurst=effect==='glitch'&&glitchChance>.48&&glitchLocal<(.055+ledNoise(glitchBeat,23,9)*.19);
  const cols=84,rows=28,left=28,right=w-28,top=36,bottom=h-36;
  const sx=(right-left)/(cols-1),sy=(bottom-top)/(rows-1),pitch=Math.min(sx,sy);
- const radius=Math.min(pitch*.30,1.25+dot*.22);
+ const radius=Math.min(pitch*.39,2.45+dot*.16);
  ctx.globalAlpha=1;ctx.fillStyle='#000';ctx.fillRect(0,0,w,h);
  mctx.clearRect(0,0,w,h);
  const text=($('message').value||' ').toUpperCase(),fontSize=+$('avFontSize').value;
@@ -394,17 +419,47 @@ function draw(now=performance.now()){
   const iw=imageSource.width*scale,ih=imageSource.height*scale;
   let ix=(w-iw)/2;
   if(effect==='scroll')ix=w-((t*(+$('speed').value*38))%(w+iw));
-  if(effect==='glitch'&&Math.floor(t*5)%19===0)ix+=Math.sin(t*47)*8;
+  if(effect==='glitch'&&glitchBurst)ix+=(ledNoise(glitchBeat,7,3)-.5)*34;
   mctx.drawImage(imageSource,ix,(h-ih)/2,iw,ih);
  }else if($('avTextToggle').checked){
-  let fitted=fontSize;mctx.font='800 '+fitted+'px "'+$('avFont').value+'",sans-serif';
-  const maxW=w*.82,maxH=h*.68;
-  fitted=Math.min(fitted,maxW/Math.max(1,mctx.measureText(text).width)*fitted,maxH);
-  mctx.font='800 '+Math.max(12,fitted)+'px "'+$('avFont').value+'",sans-serif';
-  let x=w/2;
-  if(effect==='scroll')x=w-((t*(+$('speed').value*38))%(w+mctx.measureText(text).width))+mctx.measureText(text).width/2;
-  if(effect==='glitch'&&glitchBurst)x+=Math.sin(t*91)*13+Math.sin(t*37)*5;
-  mctx.fillText(text,x,h/2);
+  const family=$('avFont').value;
+  let fitted=fontSize;
+  const maxW=w*.88,maxH=h*.70;
+  const setFont=()=>{mctx.font='700 '+fitted+'px "'+family+'",sans-serif';};
+  setFont();
+  const words=text.trim().split(/\\s+/).filter(Boolean),lines=[];
+  let line='';
+  for(const word of words){
+   const candidate=line?line+' '+word:word;
+   if(line&&mctx.measureText(candidate).width>maxW){lines.push(line);line=word;}
+   else line=candidate;
+  }
+  if(line)lines.push(line);
+  // Break an extra-long unspaced word instead of letting the canvas crop it.
+  const safeLines=[];
+  for(const part of lines){
+   if(mctx.measureText(part).width<=maxW){safeLines.push(part);continue;}
+   let chunk='';
+   for(const ch of part){
+    if(chunk&&mctx.measureText(chunk+ch).width>maxW){safeLines.push(chunk);chunk=ch;}
+    else chunk+=ch;
+   }
+   if(chunk)safeLines.push(chunk);
+  }
+  while(safeLines.length>3&&fitted>14){fitted-=2;setFont();}
+  setFont();
+  const widest=Math.max(1,...safeLines.map(line=>mctx.measureText(line).width));
+  if(widest>maxW){fitted*=maxW/widest;setFont();}
+  const lineHeight=Math.min(fitted*1.12,(h*.72)/Math.max(1,safeLines.length));
+  const totalH=lineHeight*safeLines.length;
+  const baseY=(h-totalH)/2+lineHeight/2;
+  const scrollWidth=Math.max(1,...safeLines.map(line=>mctx.measureText(line).width));
+  const scrollOffset=effect==='scroll'?w-((t*(+$('speed').value*38))%(w+scrollWidth))+scrollWidth/2:0;
+  for(let i=0;i<safeLines.length;i++){
+   let x=effect==='scroll'?scrollOffset:w/2;
+   if(effect==='glitch'&&glitchBurst)x+=(ledNoise(glitchBeat,i,5)-.5)*30;
+   mctx.fillText(safeLines[i],x,baseY+i*lineHeight,maxW);
+  }
  }
  const pixels=mctx.getImageData(0,0,w,h).data,base=hexRgb(color),overlay=true;
  const pulse=effect==='pulse'?.72+.28*(.5+.5*Math.sin(t*3.1)):effect==='breathe'?.58+.42*(.5+.5*Math.sin(t*1.35)):1;
@@ -419,8 +474,13 @@ function draw(now=performance.now()){
   let sampleY=y;
   if(effect==='wave')sampleY=y+Math.sin(col*.105-t*1.6)*7;
   let sampleX=x;
-  const rowNoise=ledNoise(row,glitchTick,Math.floor(t*8));
-  if(effect==='glitch'&&rowNoise>.79&&rowNoise<.94){sampleX+=(rowNoise>.865?1:-1)*(4+rowNoise*25);sampleY+=(ledNoise(row,glitchTick,4)-.5)*5;}
+  const rowNoise=ledNoise(row,glitchTick,Math.floor(t*11));
+  if(effect==='glitch'&&rowNoise>.66&&rowNoise<.91){
+   const direction=rowNoise>.79?1:-1;
+   sampleX+=direction*(7+ledNoise(row,glitchTick,13)*31);
+   sampleY+=(ledNoise(row,glitchTick,4)-.5)*9;
+  }
+  if(effect==='glitch'&&glitchBurst&&ledNoise(col,row,glitchBeat)>.72)sampleX+=(ledNoise(col,row,glitchTick+9)-.5)*18;
   const ix=Math.max(0,Math.min(w-1,Math.round(sampleX))),iy=Math.max(0,Math.min(h-1,Math.round(sampleY)));
   const alpha=pixels[(iy*w+ix)*4+3]/255;
   let level=alpha;
@@ -440,29 +500,11 @@ function draw(now=performance.now()){
    let flicker=.62+noise*.38;
    if(noise<.035)flicker=.08;
    if(micro>.992)flicker=Math.min(1.35,flicker+.34);
-   const a=Math.min(1,brightness*pulse*level*flicker),rgb=base;
-   // Individually detailed micro-LED: subtle halo, lens rim, luminous core and glass glint.
-   const ledColor='rgb('+rgb.join(',')+')';
-   if(glow>0){
-    ctx.globalAlpha=a*(.055+.075*glow);
-    ctx.fillStyle=ledColor;
-    ctx.beginPath();ctx.arc(x,y,r*(1.55+glow*.35),0,Math.PI*2);ctx.fill();
-   }
-   ctx.globalAlpha=a*.34;
-   ctx.strokeStyle=ledColor;ctx.lineWidth=Math.max(.45,r*.16);
-   ctx.beginPath();ctx.arc(x,y,r*.94,0,Math.PI*2);ctx.stroke();
-   ctx.globalAlpha=a*.72;
-   ctx.fillStyle=ledColor;
-   ctx.beginPath();ctx.arc(x,y,r*.78,0,Math.PI*2);ctx.fill();
+   const a=Math.min(1,brightness*pulse*level*flicker);
+   const sprite=getLedSprite(r,color,glow);
+   const ledSize=r*2.65;
    ctx.globalAlpha=a;
-   ctx.fillStyle=ledColor;
-   ctx.beginPath();ctx.arc(x,y,r*.57,0,Math.PI*2);ctx.fill();
-   ctx.globalAlpha=a*.78;
-   ctx.fillStyle='#ffffff';
-   ctx.beginPath();ctx.arc(x-r*.20,y-r*.24,Math.max(.32,r*.16),0,Math.PI*2);ctx.fill();
-   ctx.globalAlpha=a*.30;
-   ctx.fillStyle='#ffffff';
-   ctx.beginPath();ctx.ellipse(x+r*.12,y+r*.20,r*.28,Math.max(.25,r*.10),-.6,0,Math.PI*2);ctx.fill();
+   ctx.drawImage(sprite,x-ledSize/2,y-ledSize/2,ledSize,ledSize);
    ctx.globalAlpha=1;
   }
 
