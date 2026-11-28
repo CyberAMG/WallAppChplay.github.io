@@ -505,10 +505,14 @@ function draw(now=performance.now()){
   const r=radius;
   // Socket and inactive lens are cached in socketLayer; only active LEDs are painted per frame.
   if(active){
-   const noise=ledNoise(col,row,flickerBucket),micro=ledNoise(col+41,row+17,flickerBucket+3);
-   let flicker=.62+noise*.38;
-   if(noise<.035)flicker=.08;
-   if(micro>.992)flicker=Math.min(1.35,flicker+.34);
+   let flicker=1;
+   // Keep LEDs continuously lit during normal playback and scrolling.
+   // Only allow a controlled brightness disturbance during an actual glitch burst.
+   if(glitchMode&&glitchBurst){
+    const noise=ledNoise(col,row,glitchTick);
+    if(glitchType===1&&noise>.985)flicker=.58;
+    else if(glitchType===2&&noise>.975)flicker=.76;
+   }
    const a=Math.min(1,brightness*pulse*level*flicker);
    const sprite=getLedSprite(r,color,glow);
    const ledSize=r*2.98;
