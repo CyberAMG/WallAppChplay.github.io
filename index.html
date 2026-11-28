@@ -255,14 +255,14 @@ body.menu-visible main{filter:brightness(.65);pointer-events:none}
     <button class="av-preset" data-message="ROG"><div class="av-preset-art">⌁</div><span>NEON TRACE</span></button>
     <button class="av-preset" data-message="HELLO"><div class="av-preset-art">✳</div><span>PIXEL FLOW</span></button>
    </div>
-   <div class="field"><label for="message">Custom content</label><input id="message" type="text" value="WALL STUDIO" maxlength="32"></div>
+   <div class="field"><label for="message">Custom content · Enter để xuống dòng</label><textarea id="message" rows="3" maxlength="160" style="width:100%;resize:vertical;min-height:76px" placeholder="Nhập nội dung LED...">WALL STUDIO</textarea></div>
    <button class="btn" id="avUpload" style="width:100%;border-radius:2px;font-size:10px">＋ IMPORT IMAGE / GIF</button>
   </div></details>
   <details class="av-accordion" open><summary>Text Effects</summary><div class="av-accordion-body">
    <div class="av-toggle-row"><span>Enable text effects</span><input class="av-switch" type="checkbox" id="avTextToggle" checked></div>
    <div class="field"><label for="avRows">Rows</label><select id="avRows"><option>1</option><option selected>2</option><option>3</option><option>5</option><option>6</option></select></div>
    <div class="field"><label for="avFont">Font</label><select id="avFont"><option value="Repgam" selected>ROG Repgam</option><option value="Repgam Italic">ROG Repgam Italic</option><option value="Rajdhani">ROG Compact · Rajdhani</option><option value="Arial">Arial</option><option value="Segoe UI">Segoe UI</option><option value="Courier New">Courier New</option></select></div>
-   <div class="field"><label for="avFontSize">Font size <output id="avFontSizeOut">76</output></label><input id="avFontSize" type="range" min="32" max="200" value="140"></div>
+   <div class="field"><label for="avFontSize">Font size <output id="avFontSizeOut">76</output></label><input id="avFontSize" type="range" min="32" max="260" value="180"></div>
    <div class="field"><label for="speed">Scroll speed <output id="speedOut">5</output></label><input id="speed" type="range" min="1" max="10" value="5"></div>
   </div></details>
   <details class="av-accordion" open><summary>LED & Animation Settings</summary><div class="av-accordion-body">
@@ -407,7 +407,7 @@ function draw(now=performance.now()){
  if(!custom.classList.contains('active'))return;
  const w=canvas.width,h=canvas.height,t=(now-start)/1000;
  const effect=$('effect').value,scrollMode=effect==='scroll'||effect==='scroll-glitch',glitchMode=effect==='glitch'||effect==='scroll-glitch',brightness=+$('brightness').value/100,glow=+$('glow').value/100,dot=+$('size').value;
- const flickerBucket=Math.floor(now/82),glitchCycle=Math.floor(t/1.55),glitchLocal=(t/1.55)%1,glitchSeed=ledNoise(glitchCycle,19,7),glitchStart=.10+ledNoise(glitchCycle,23,9)*.30,glitchLength=.13+ledNoise(glitchCycle,29,5)*.12,glitchBurst=glitchMode&&glitchSeed>.12&&glitchLocal>glitchStart&&glitchLocal<glitchStart+glitchLength,glitchType=Math.floor(ledNoise(glitchCycle,31,4)*4),glitchTick=Math.floor(t*8),glitchBeat=glitchCycle;
+ const flickerBucket=Math.floor(now/82),glitchCycle=Math.floor(t/1.45),glitchLocal=(t/1.45)%1,glitchSeed=ledNoise(glitchCycle,19,7),glitchStart=.07+ledNoise(glitchCycle,23,9)*.36,glitchLength=.12+ledNoise(glitchCycle,29,5)*.15,glitchBurst=glitchMode&&glitchSeed>.10&&glitchLocal>glitchStart&&glitchLocal<glitchStart+glitchLength,glitchType=Math.floor(ledNoise(glitchCycle,31,4)*4),glitchTick=Math.floor(t*8),glitchBeat=glitchCycle;
  const cols=184,rows=80,left=8,right=w-8,top=8,bottom=h-8;
  const sx=(right-left)/(cols-1),sy=(bottom-top)/(rows-1),pitch=Math.min(sx,sy);
  const radius=Math.min(pitch*.48,2.9+dot*.2);
@@ -425,30 +425,29 @@ function draw(now=performance.now()){
  }else if($('avTextToggle').checked){
   const family=$('avFont').value;
   let fitted=fontSize;
-  const maxW=w*.97,maxH=h*.90;
+  const maxW=w*.995,maxH=h*.985;
   const setFont=()=>{mctx.font=(family==='Repgam Italic'?'italic 400 ':'400 ')+fitted+'px "Repgam", "Rajdhani",sans-serif';};
   setFont();
-  const words=text.trim().split(/\s+/).filter(Boolean),safeLines=[];
-  // Keep complete words together; never split text character by character.
-  const longestWord=Math.max(1,...words.map(word=>mctx.measureText(word).width));
-  if(longestWord>maxW){fitted*=maxW/longestWord;setFont();}
-  let line='';
-  for(const word of words){
-   const candidate=line?line+' '+word:word;
-   if(line&&mctx.measureText(candidate).width>maxW){
-    safeLines.push(line);
-    line=word;
-   }else line=candidate;
+  // Preserve manual Enter breaks, then wrap long paragraphs only at word boundaries.
+  const safeLines=[];
+  const paragraphs=text.replace(/\r/g,'').split('\n');
+  for(const paragraph of paragraphs){
+   const words=paragraph.trim().split(/\s+/).filter(Boolean);
+   if(!words.length){safeLines.push(' ');continue;}
+   let line='';
+   for(const word of words){
+    const candidate=line?line+' '+word:word;
+    if(line&&mctx.measureText(candidate).width>maxW){safeLines.push(line);line=word;}
+    else line=candidate;
+   }
+   if(line)safeLines.push(line);
   }
-  if(line)safeLines.push(line);
-  let lineHeight=fitted*1.2;
-  while(safeLines.length*lineHeight>maxH&&fitted>8){
-   fitted*=Math.max(.82,maxH/(safeLines.length*lineHeight));
-   setFont();
-   lineHeight=fitted*1.2;
-  }
-  const widest=Math.max(1,...safeLines.map(item=>mctx.measureText(item).width));
-  if(widest>maxW){fitted*=maxW/widest;setFont();lineHeight=fitted*1.2;}
+  const widestWord=Math.max(1,...safeLines.map(line=>Math.max(...line.split(/\s+/).map(word=>mctx.measureText(word).width))));
+  if(widestWord>maxW){fitted*=maxW/widestWord;setFont();}
+  let lineHeight=fitted*1.08;
+  const widest=()=>Math.max(1,...safeLines.map(item=>mctx.measureText(item).width));
+  const fitScale=Math.min(1,maxW/widest(),maxH/(safeLines.length*lineHeight));
+  if(fitScale<1){fitted*=fitScale;setFont();lineHeight=fitted*1.08;}
   const totalH=lineHeight*safeLines.length;
   const baseY=(h-totalH)/2+lineHeight/2;
   const scrollWidth=Math.max(1,...safeLines.map(item=>mctx.measureText(item).width));
@@ -512,7 +511,13 @@ function draw(now=performance.now()){
   }
   const ix=Math.max(0,Math.min(w-1,Math.round(sampleX))),iy=Math.max(0,Math.min(h-1,Math.round(sampleY)));
   const alpha=pixels[(iy*w+ix)*4+3]/255;
+  // During scrolling, pre-light LEDs just ahead of the moving text for a smoother, continuous pass.
   let level=alpha;
+  if(scrollMode&&!imageSource){
+   const leadX=Math.min(w-1,Math.round(sampleX+sx*1.35));
+   const leadAlpha=pixels[(iy*w+leadX)*4+3]/255;
+   level=Math.max(alpha,leadAlpha*.34);
+  }
   if(effect==='scan'&&alpha>.12){const scan=(t*18)%(h+60)-30;level*=.48+.52*Math.max(0,1-Math.abs(y-scan)/55);}
   if(glitchMode&&alpha>.12){
    const ledJitter=ledNoise(col,row,glitchTick),rowJitter=ledNoise(row,glitchCycle,31);
