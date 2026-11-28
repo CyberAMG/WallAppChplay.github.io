@@ -13,7 +13,7 @@ body{margin:0;background:radial-gradient(ellipse at 82% 0%,#32111633,transparent
 button,input,select{font:inherit}
 button{cursor:pointer}
 #navZone{position:fixed;z-index:10000;inset:0 auto 0 0;width:calc(var(--sidebar) + 20px);pointer-events:auto}
-#sidebar{position:absolute;inset:0 auto 0 0;width:var(--sidebar);padding:22px 18px;background:linear-gradient(160deg,rgba(20,21,28,.99),rgba(9,10,14,.99) 65%);border-right:1px solid #653039;box-shadow:20px 0 70px #000b,2px 0 22px #ff343d12;backdrop-filter:blur(22px);transform:translateX(-102%);transition:transform .32s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column}#sidebar:before{content:"";position:absolute;top:0;left:0;width:3px;height:100%;background:linear-gradient(#ff343d,transparent 75%)}
+#sidebar{position:absolute;inset:0 auto 0 0;width:var(--sidebar);padding:22px 18px;background:linear-gradient(160deg,#14151c,#090a0e 65%);border-right:1px solid #653039;box-shadow:12px 0 28px #0008;transform:translate3d(-102%,0,0);will-change:transform;transition:transform .2s ease-out;display:flex;flex-direction:column}#sidebar:before{content:"";position:absolute;top:0;left:0;width:3px;height:100%;background:linear-gradient(#ff343d,transparent 75%)}
 #navZone.hover-open #sidebar,#navZone.open #sidebar{transform:translateX(0)}
 .brand{display:flex;align-items:center;gap:12px;padding:8px 5px 30px;font-weight:900;letter-spacing:2.5px;font-size:20px;text-transform:uppercase}.brand:after{content:"CREATIVE MATRIX";position:absolute;top:72px;left:67px;font-size:8px;letter-spacing:2px;color:#ff555d}
 .brand-mark{width:38px;height:38px;border-radius:11px;background:linear-gradient(145deg,#ff555d,#9d101b);display:grid;place-items:center;font-size:21px;box-shadow:0 0 28px #ff343d55}
@@ -25,7 +25,7 @@ button{cursor:pointer}
 .nav-link.active{box-shadow:inset 2px 0 var(--accent)}
 .sidebar-bottom{margin-top:auto;padding:15px 10px;color:#656d7b;font-size:10px;letter-spacing:1.5px}
 #closeMenu{display:none;position:absolute;right:14px;top:23px;border:1px solid #343946;background:#1a1d25;color:#fff;border-radius:8px;width:32px;height:32px}
-main{width:100%;max-width:none;margin:0;padding:34px 38px 90px;transition:padding .3s,transform .32s,filter .32s}body.menu-visible main{transform:translateX(22px) scale(.99);filter:brightness(.72) saturate(.82)}
+main{width:100%;max-width:none;margin:0;padding:34px 38px 90px}
 .topbar{display:flex;align-items:center;justify-content:space-between;gap:20px;margin-bottom:55px}
 .eyebrow{font-size:10px;letter-spacing:2.5px;color:#858b99;font-weight:800}
 .top-title{font-size:13px;color:#aeb4c1}
@@ -139,7 +139,7 @@ const $=id=>document.getElementById(id);
 const zone=$('navZone'),sidebar=$('sidebar');
 function syncMenuVisual(){document.body.classList.toggle('menu-visible',zone.classList.contains('open')||zone.classList.contains('hover-open'));}
 function toggleMenu(force){const open=typeof force==='boolean'?force:!zone.classList.contains('open');zone.classList.toggle('open',open);if(!open)zone.classList.remove('hover-open');syncMenuVisual();}
-const hoverEdge=64;zone.addEventListener('pointerenter',e=>{if(e.clientX<=hoverEdge){zone.classList.add('hover-open');syncMenuVisual();}});zone.addEventListener('pointermove',e=>{if(e.clientX<=hoverEdge){zone.classList.add('hover-open');syncMenuVisual();}});zone.addEventListener('pointerleave',()=>{zone.classList.remove('hover-open');syncMenuVisual();});
+const hoverEdge=64;zone.addEventListener('pointerenter',e=>{if(e.clientX<=hoverEdge&&!zone.classList.contains('hover-open')){zone.classList.add('hover-open');syncMenuVisual();}});zone.addEventListener('pointermove',e=>{if(e.clientX<=hoverEdge&&!zone.classList.contains('hover-open')){zone.classList.add('hover-open');syncMenuVisual();}});zone.addEventListener('pointerleave',()=>{if(zone.classList.contains('hover-open')){zone.classList.remove('hover-open');syncMenuVisual();}});
 $('closeMenu').addEventListener('click',()=>toggleMenu(false));
 document.addEventListener('keydown',e=>{if(e.key==='Escape')toggleMenu(false);});
 const home=$('home'),custom=$('custom');
