@@ -407,7 +407,7 @@ function draw(now=performance.now()){
  if(!custom.classList.contains('active'))return;
  const w=canvas.width,h=canvas.height,t=(now-start)/1000;
  const effect=$('effect').value,scrollMode=effect==='scroll'||effect==='scroll-glitch',glitchMode=effect==='glitch'||effect==='scroll-glitch',brightness=+$('brightness').value/100,glow=+$('glow').value/100,dot=+$('size').value;
- const flickerBucket=Math.floor(now/82),glitchCycle=Math.floor(t/2.65),glitchLocal=(t/2.65)%1,glitchSeed=ledNoise(glitchCycle,19,7),glitchStart=.18+ledNoise(glitchCycle,23,9)*.48,glitchLength=.055+ledNoise(glitchCycle,29,5)*.075,glitchBurst=glitchMode&&glitchSeed>.34&&glitchLocal>glitchStart&&glitchLocal<glitchStart+glitchLength,glitchType=Math.floor(ledNoise(glitchCycle,31,4)*3),glitchTick=Math.floor(t*8),glitchBeat=glitchCycle;
+ const flickerBucket=Math.floor(now/82),glitchCycle=Math.floor(t/1.55),glitchLocal=(t/1.55)%1,glitchSeed=ledNoise(glitchCycle,19,7),glitchStart=.10+ledNoise(glitchCycle,23,9)*.30,glitchLength=.13+ledNoise(glitchCycle,29,5)*.12,glitchBurst=glitchMode&&glitchSeed>.12&&glitchLocal>glitchStart&&glitchLocal<glitchStart+glitchLength,glitchType=Math.floor(ledNoise(glitchCycle,31,4)*4),glitchTick=Math.floor(t*8),glitchBeat=glitchCycle;
  const cols=184,rows=80,left=8,right=w-8,top=8,bottom=h-8;
  const sx=(right-left)/(cols-1),sy=(bottom-top)/(rows-1),pitch=Math.min(sx,sy);
  const radius=Math.min(pitch*.48,2.9+dot*.2);
@@ -481,13 +481,15 @@ function draw(now=performance.now()){
   if(effect==='wave')sampleY=y+Math.sin(col*.105-t*1.6)*7;
   let sampleX=x;
   const rowNoise=ledNoise(row,glitchBeat,13);
-  // Deliberate glitch motifs: a held tear band, a short offset slice, or a brief signal skip.
-  if(glitchBurst&&glitchType===0&&Math.abs(row-(8+Math.floor(ledNoise(glitchCycle,4,2)*(rows-16))))<1.15){
-   sampleX+=(ledNoise(row,glitchCycle,17)>.5?1:-1)*(3+ledNoise(row,glitchCycle,21)*9);
-  }else if(glitchBurst&&glitchType===1&&row>rows*.28&&row<rows*.72&&rowNoise>.72&&rowNoise<.79){
-   sampleX+=(ledNoise(row,glitchCycle,17)>.5?1:-1)*5;
-  }else if(glitchBurst&&glitchType===2&&rowNoise>.83&&rowNoise<.87){
-   sampleY+=(ledNoise(row,glitchCycle,4)>.5?1:-1)*sy*.65;
+  // Cyberpunk signal tearing: grouped scan slices and short pixel displacement.
+  if(glitchBurst&&glitchType===0&&Math.abs(row-(9+Math.floor(ledNoise(glitchCycle,4,2)*(rows-18))))<2.2){
+   sampleX+=(ledNoise(row,glitchCycle,17)>.5?1:-1)*(8+ledNoise(row,glitchCycle,21)*24);
+  }else if(glitchBurst&&glitchType===1&&row>rows*.22&&row<rows*.78&&rowNoise>.64&&rowNoise<.83){
+   sampleX+=(ledNoise(row,glitchCycle,17)>.5?1:-1)*(10+ledNoise(row,glitchCycle,21)*16);
+  }else if(glitchBurst&&glitchType===2&&rowNoise>.78&&rowNoise<.91){
+   sampleY+=(ledNoise(row,glitchCycle,4)>.5?1:-1)*sy*1.8;
+  }else if(glitchBurst&&glitchType===3&&rowNoise>.69&&rowNoise<.75){
+   sampleX+=(ledNoise(row,glitchCycle,17)>.5?1:-1)*18;
   }
   const ix=Math.max(0,Math.min(w-1,Math.round(sampleX))),iy=Math.max(0,Math.min(h-1,Math.round(sampleY)));
   const alpha=pixels[(iy*w+ix)*4+3]/255;
@@ -516,19 +518,37 @@ function draw(now=performance.now()){
   }
 
  }
- if(glitchMode&&glitchBurst){
-  const accent=glitchType===1?'rgba(255,255,255,.46)':'rgba(244,244,244,.30)';
-  const seed=glitchCycle;
+ if(glitchMode){
+  const seed=glitchCycle,phase=glitchBurst?1:.16,cyan='rgba(0,224,255,.82)',magenta='rgba(255,35,112,.78)';
   ctx.save();ctx.globalCompositeOperation='screen';ctx.lineCap='square';
-  ctx.shadowColor=color;ctx.shadowBlur=5;ctx.strokeStyle=accent;
-  const y1=top+sy*(3+Math.floor(ledNoise(seed,51,2)*(rows-6)));
-  const x1=left+ledNoise(seed,52,3)*(w*.42);
-  const len1=w*(.07+ledNoise(seed,53,4)*.18);
-  ctx.lineWidth=Math.max(1,sy*.34);ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(Math.min(right,x1+len1),y1);ctx.stroke();
-  if(glitchType!==2){
-   const y2=bottom-sy*(3+Math.floor(ledNoise(seed,54,2)*(rows-6)));
-   const x2=right-ledNoise(seed,55,3)*(w*.38),len2=w*(.035+ledNoise(seed,56,4)*.10);
-   ctx.globalAlpha=.72;ctx.lineWidth=Math.max(1,sy*.24);ctx.beginPath();ctx.moveTo(Math.max(left,x2-len2),y2);ctx.lineTo(x2,y2);ctx.stroke();
+  // Persistent cyber scan texture, kept subtle between major glitch hits.
+  ctx.globalAlpha=.12;ctx.fillStyle='#b9f7ff';
+  const scanY=(t*34)%(h+30)-15;ctx.fillRect(left,scanY,w-16,1);
+  if(glitchBurst){
+   const y1=top+sy*(4+Math.floor(ledNoise(seed,51,2)*(rows-8)));
+   const x1=left+ledNoise(seed,52,3)*(w*.62),len1=w*(.10+ledNoise(seed,53,4)*.30);
+   // Chromatic signal split: paired cyan/magenta slices with a white core.
+   ctx.globalAlpha=.82;ctx.fillStyle=cyan;ctx.fillRect(x1-5,y1-2,Math.min(len1,right-x1),2);
+   ctx.fillStyle=magenta;ctx.fillRect(x1+7,y1+2,Math.min(len1*.72,right-x1),2);
+   ctx.globalAlpha=.9;ctx.fillStyle='#fff';ctx.fillRect(x1,y1,Math.min(len1*.52,right-x1),1);
+   // Chunky displaced data blocks, arranged as short clusters rather than random noise.
+   for(let k=0;k<5;k++){
+    const bx=left+ledNoise(seed,k+61,2)*(w-34),by=top+ledNoise(seed,k+71,3)*(h-18);
+    const bw=5+ledNoise(seed,k+81,4)*22,bh=2+ledNoise(seed,k+91,5)*5;
+    ctx.globalAlpha=.28+ledNoise(seed,k+101,6)*.38;
+    ctx.fillStyle=k%2?magenta:cyan;ctx.fillRect(bx,by,bw,bh);
+   }
+   // Angular corner telemetry marks.
+   ctx.globalAlpha=.72;ctx.strokeStyle=cyan;ctx.lineWidth=1.2;
+   const corner=18+ledNoise(seed,111,2)*20;
+   ctx.beginPath();ctx.moveTo(left+5,top+corner);ctx.lineTo(left+5,top+5);ctx.lineTo(left+corner,top+5);
+   ctx.moveTo(right-corner,top+5);ctx.lineTo(right-5,top+5);ctx.lineTo(right-5,top+corner);
+   ctx.moveTo(left+5,bottom-corner);ctx.lineTo(left+5,bottom-5);ctx.lineTo(left+corner,bottom-5);
+   ctx.moveTo(right-corner,bottom-5);ctx.lineTo(right-5,bottom-5);ctx.lineTo(right-5,bottom-corner);ctx.stroke();
+   // Thin segmented signal rail at the panel edge.
+   ctx.globalAlpha=.58;ctx.fillStyle='#fff';
+   const railY=bottom-4,railX=left+14+ledNoise(seed,121,3)*(w*.35);
+   for(let k=0;k<7;k++)if(ledNoise(seed,k+131,4)>.24)ctx.fillRect(railX+k*7,railY,3,1.5);
   }
   ctx.restore();ctx.globalAlpha=1;
  }
