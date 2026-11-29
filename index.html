@@ -11,7 +11,7 @@
 :root{color-scheme:dark;--bg:#08090c;--panel:#111319;--panel2:#171a22;--line:#252a35;--muted:#858b99;--white:#f4f6fb;--accent:#ff343d;--sidebar:270px}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;background:radial-gradient(ellipse at 82% 0%,#32111633,transparent 34%),linear-gradient(135deg,#08090c,#0b0d12 55%,#090a0e);color:var(--white);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.13;background-image:linear-gradient(#ffffff08 1px,transparent 1px),linear-gradient(90deg,#ffffff08 1px,transparent 1px);background-size:42px 42px;mask-image:linear-gradient(to bottom,black,transparent 75%)}
+body{margin:0;background:#08090c;color:var(--white);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
 button,input,select{font:inherit}
 button{cursor:pointer}
 #navZone{position:fixed;z-index:10000;inset:0 auto 0 0;width:calc(var(--sidebar) + 20px);pointer-events:auto}
@@ -537,9 +537,8 @@ function draw(now=performance.now()){
   }
   if(pixelFont){
    // Pixel variant is sampled from the actual Repgam Italic glyphs, not a substitute typeface.
-   const pixelStep=Math.max(2,Math.round(pitch*.72));
-   const low=document.createElement('canvas');low.width=Math.max(1,Math.ceil(w/pixelStep));low.height=Math.max(1,Math.ceil(h/pixelStep));
-   const lowCtx=low.getContext('2d');lowCtx.imageSmoothingEnabled=false;lowCtx.drawImage(mask,0,0,low.width,low.height);
+   const low=document.createElement('canvas');low.width=cols;low.height=rows;
+   const lowCtx=low.getContext('2d');lowCtx.imageSmoothingEnabled=true;lowCtx.clearRect(0,0,cols,rows);lowCtx.drawImage(mask,0,0,cols,rows);
    mctx.clearRect(0,0,w,h);mctx.imageSmoothingEnabled=false;mctx.drawImage(low,0,0,w,h);mctx.imageSmoothingEnabled=true;
   }
  }
