@@ -450,8 +450,8 @@ function draw(now=performance.now()){
   mctx.drawImage(imageSource,ix,(h-ih)/2,iw,ih);
  }else if($('avTextToggle').checked){
   const family=$('avFont').value;
-  const fontName=family==='Repgam'||family==='Repgam Italic'?'ROG LyonsType':family;
-  const fontWeight=family==='Oxanium'||family==='Orbitron'?'700':'600';
+  const fontName=family==='Repgam'||family==='Repgam Italic'?'Repgam':family;
+  const fontWeight=family==='Repgam'||family==='Repgam Italic'?'400':(family==='Oxanium'||family==='Orbitron'?'700':'600');
   const fontStyle=family==='Repgam Italic'?'italic ':'';
   let fitted=fontSize;
   const maxW=w*.995,maxH=h*.985;
