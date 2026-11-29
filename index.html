@@ -273,7 +273,7 @@ body.menu-visible main{filter:brightness(.65);pointer-events:none}
   </div>
  </div>
  <aside class="av-side">
-  <div class="av-side-top"><span id="avSettingsTitle">ANIMATION SETTINGS</span><select class="av-mode-select" id="effect"><option value="scroll">Scroll</option><option value="scroll-glitch">Scroll + Glitch</option><option value="pulse">Pulse</option><option value="glitch">Glitch</option><option value="wave">Wave</option><option value="static">Static</option><option value="breathe">Breathe</option><option value="scan">Scanline</option></select></div>
+  <div class="av-side-top"><span id="avSettingsTitle">ANIMATION SETTINGS</span><select class="av-mode-select" id="effect"><option value="scroll">Scroll</option><option value="scroll-glitch">Scroll + Glitch</option><option value="pulse">Pulse</option><option value="glitch">Glitch</option><option value="wave">Wave</option><option value="static">Static</option><option value="breathe">Breathe</option><option value="scan">Scanline</option><option value="rog-sweep">ROG SCAR · Light Sweep</option><option value="rog-alternate">ROG SCAR · Alternating Pulse</option></select></div>
   <details class="av-accordion" open><summary>Content Library</summary><div class="av-accordion-body">
    <div style="font-size:9px;color:#7f8795;margin:2px 0 10px">CHOOSE A STARTING PRESET</div>
    <div class="av-library">
@@ -286,16 +286,16 @@ body.menu-visible main{filter:brightness(.65);pointer-events:none}
   </div></details>
   <details class="av-accordion" open><summary>Text Effects</summary><div class="av-accordion-body">
    <div class="av-toggle-row"><span>Enable text effects</span><input class="av-switch" type="checkbox" id="avTextToggle" checked></div>
-   <div class="field"><label for="avRows">Rows</label><select id="avRows"><option>1</option><option selected>2</option><option>3</option><option>5</option><option>6</option></select></div>
-   <div class="field"><label for="avFont">Font</label><select id="avFont"><option value="Repgam" selected>ROG Repgam · Keyboard</option><option value="Repgam Italic">ROG Repgam · Italic</option><option value="Oxanium">ROG Tech · Oxanium</option><option value="Chakra Petch">ROG Modern · Chakra Petch</option><option value="Orbitron">ROG Sci-Fi · Orbitron</option><option value="Rajdhani">ROG Compact · Rajdhani</option></select></div>
+      <div class="field"><label for="avFont">Font</label><select id="avFont"><option value="Repgam" selected>ROG Repgam · Keyboard</option><option value="Repgam Italic">ROG Repgam · Italic</option><option value="Oxanium">ROG Tech · Oxanium</option><option value="Chakra Petch">ROG Modern · Chakra Petch</option><option value="Orbitron">ROG Sci-Fi · Orbitron</option><option value="Rajdhani">ROG Compact · Rajdhani</option></select></div>
    <div class="field"><label for="avFontSize">Font size <output id="avFontSizeOut">76</output></label><input id="avFontSize" type="range" min="32" max="260" value="180"></div>
    <div class="field"><label for="speed">Scroll speed <output id="speedOut">5</output></label><input id="speed" type="range" min="1" max="10" value="5"></div>
   </div></details>
   <details class="av-accordion" open><summary>LED & Animation Settings</summary><div class="av-accordion-body">
+   <div class="field"><label for="avLedPattern">LED arrangement</label><select id="avLedPattern"><option value="rog-stagger" selected>ROG SCAR · Staggered</option><option value="rog-alternate">ROG SCAR · Alternating</option><option value="grid">Straight grid</option></select></div>
    <div class="field"><label>LED color</label><div class="color-row"><button class="swatch selected" data-color="#f4f4f4" style="background:#f4f4f4"></button><button class="swatch" data-color="#ff343d" style="background:#ff343d"></button><button class="swatch" data-color="#00b8ff" style="background:#00b8ff"></button><button class="swatch" data-color="#a66bff" style="background:#a66bff"></button><button class="swatch" data-color="#00e59b" style="background:#00e59b"></button></div></div>
    <div class="field"><label for="brightness">Brightness <output id="brightnessOut">85%</output></label><input id="brightness" type="range" min="10" max="100" value="85"></div>
-   <div class="field"><label for="glow">Contrast <output id="glowOut">70%</output></label><input id="glow" type="range" min="0" max="100" value="70"></div>
-   <div class="field"><label for="size">Pixel scale <output id="sizeOut">5</output></label><input id="size" type="range" min="2" max="9" value="5"></div>
+   <div class="field"><label for="glow">LED glow <output id="glowOut">70%</output></label><input id="glow" type="range" min="0" max="100" value="70"></div>
+   <div class="field"><label for="size">LED size <output id="sizeOut">5</output></label><input id="size" type="range" min="2" max="9" value="5"></div>
   </div></details>
   <details class="av-accordion"><summary>Power & Display</summary><div class="av-accordion-body">
    <div class="av-toggle-row"><span>LED Power</span><input class="av-switch" type="checkbox" id="avPreviewToggle" checked></div>
@@ -318,7 +318,7 @@ let zoom=100, rotated=false, frames=[], currentFrame=0, frameTimer=null, recorde
 const canvas=$('ledCanvas'),ctx=canvas.getContext('2d',{alpha:false});
 const mask=document.createElement('canvas');mask.width=canvas.width;mask.height=canvas.height;
 const mctx=mask.getContext('2d',{willReadFrequently:true});
-const defaults={message:'WALL STUDIO',effect:'scroll',brightness:85,glow:70,size:5,speed:5,fontSize:240,font:'Repgam',rows:'2',duration:2};
+const defaults={message:'WALL STUDIO',effect:'scroll',brightness:85,glow:70,size:5,speed:5,fontSize:240,font:'Repgam',ledPattern:'rog-stagger',textEnabled:true,ledPower:true,loop:true,duration:2};
 function setMenu(open){zone.classList.toggle('open',open);zone.classList.remove('hover-open');}
 function syncMenu(){document.body.classList.toggle('menu-visible',zone.classList.contains('open')||zone.classList.contains('hover-open'));}
 const hoverEdge=64;
@@ -358,7 +358,7 @@ document.querySelectorAll('[data-filter]').forEach(b=>b.addEventListener('click'
 document.querySelectorAll('.heart').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();b.classList.toggle('saved');b.textContent=b.classList.contains('saved')?'♥':'♡';if(activeCategory==='Favorites')filter('Favorites');}));
 
 function readState(){
- return {message:$('message').value,effect:$('effect').value,brightness:+$('brightness').value,glow:+$('glow').value,size:+$('size').value,speed:+$('speed').value,fontSize:+$('avFontSize').value,font:$('avFont').value,rows:$('avRows').value,duration:+$('avDuration').value,color,imageSource};
+ return {message:$('message').value,effect:$('effect').value,brightness:+$('brightness').value,glow:+$('glow').value,size:+$('size').value,speed:+$('speed').value,fontSize:+$('avFontSize').value,font:$('avFont').value,ledPattern:$('avLedPattern').value,textEnabled:$('avTextToggle').checked,ledPower:$('avPreviewToggle').checked,loop:$('avLoopToggle').checked,duration:+$('avDuration').value,color,imageSource};
 }
 function updateOutputs(){
  ['brightness','glow','size','speed'].forEach(id=>$(id+'Out').textContent=$(id).value+(id==='brightness'||id==='glow'?'%':''));
@@ -367,7 +367,7 @@ function updateOutputs(){
 }
 function applyState(st){
  $('message').value=st.message;$('effect').value=st.effect;$('brightness').value=st.brightness;$('glow').value=st.glow;
- $('size').value=st.size;$('speed').value=st.speed;$('avFontSize').value=st.fontSize;$('avFont').value=st.font||'Repgam';$('avRows').value=st.rows;
+ $('size').value=st.size;$('speed').value=st.speed;$('avFontSize').value=st.fontSize;$('avFont').value=st.font||'Repgam';$('avLedPattern').value=st.ledPattern||'rog-stagger';$('avTextToggle').checked=st.textEnabled!==false;$('avPreviewToggle').checked=st.ledPower!==false;$('avLoopToggle').checked=st.loop!==false;
  $('avDuration').value=st.duration;color=st.color;imageSource=st.imageSource||null;
  document.querySelectorAll('.swatch').forEach(b=>b.classList.toggle('selected',b.dataset.color===color));
  updateOutputs();start=performance.now();draw();
@@ -433,10 +433,10 @@ function draw(now=performance.now()){
  if(!custom.classList.contains('active'))return;
  const w=canvas.width,h=canvas.height,t=(now-start)/1000;
  const effect=$('effect').value,scrollMode=effect==='scroll'||effect==='scroll-glitch',glitchMode=effect==='glitch'||effect==='scroll-glitch',brightness=+$('brightness').value/100,glow=+$('glow').value/100,dot=+$('size').value;
- const flickerBucket=Math.floor(now/82),glitchCycle=Math.floor(t/1.25),glitchLocal=(t/1.25)%1,glitchSeed=ledNoise(glitchCycle,19,7),glitchRoll=ledNoise(glitchCycle,37,11),glitchPower=(glitchRoll>.91?2.45:glitchRoll>.76?1.55:1)*1.08,glitchQuick=glitchRoll>.83&&glitchRoll<=.91,glitchStart=.07+ledNoise(glitchCycle,23,9)*.36,glitchLength=glitchQuick?.035+ledNoise(glitchCycle,39,5)*.045:(.12+ledNoise(glitchCycle,29,5)*.15)*(glitchPower>2?1.12:1),glitchBurst=glitchMode&&glitchSeed>.10&&glitchLocal>glitchStart&&glitchLocal<glitchStart+glitchLength,glitchType=Math.floor(ledNoise(glitchCycle,31,4)*4),glitchTick=Math.floor(t*8),glitchBeat=glitchCycle;
- const cols=184,rows=80,left=8,right=w-8,top=8,bottom=h-8;
- const sx=(right-left)/(cols-1),sy=(bottom-top)/(rows-1),pitch=Math.min(sx,sy);
- const radius=Math.min(pitch*.48,2.9+dot*.2);
+ const glitchCycle=Math.floor(t/1.25),glitchLocal=(t/1.25)%1,glitchSeed=ledNoise(glitchCycle,19,7),glitchRoll=ledNoise(glitchCycle,37,11),glitchPower=(glitchRoll>.91?2.45:glitchRoll>.76?1.55:1)*1.08,glitchQuick=glitchRoll>.83&&glitchRoll<=.91,glitchStart=.07+ledNoise(glitchCycle,23,9)*.36,glitchLength=glitchQuick?.035+ledNoise(glitchCycle,39,5)*.045:(.12+ledNoise(glitchCycle,29,5)*.15)*(glitchPower>2?1.12:1),glitchBurst=glitchMode&&glitchSeed>.10&&glitchLocal>glitchStart&&glitchLocal<glitchStart+glitchLength,glitchType=Math.floor(ledNoise(glitchCycle,31,4)*4),glitchTick=Math.floor(t*8),glitchBeat=glitchCycle;
+ const cols=239,rows=104,left=8,right=w-8,top=8,bottom=h-8,pattern=$('avLedPattern').value,stagger=pattern!=='grid';
+ const sx=(right-left)/(cols-1+(stagger?.5:0)),sy=(bottom-top)/(rows-1),pitch=Math.min(sx,sy);
+ const radius=pitch*(.265+dot*.043);
  ctx.globalAlpha=1;ctx.fillStyle='#000';ctx.fillRect(0,0,w,h);
  mctx.clearRect(0,0,w,h);
  const text=($('message').value||' ').toUpperCase(),fontSize=+$('avFontSize').value;
@@ -524,7 +524,7 @@ function draw(now=performance.now()){
   raf=requestAnimationFrame(draw);return;
  }
  for(let row=0;row<rows;row++)for(let col=0;col<cols;col++){
-  const x=left+col*sx,y=top+row*sy;
+  const x=left+(col+(stagger&&row%2?.5:0))*sx,y=top+row*sy;
   let sampleY=y;
   if(effect==='wave')sampleY=y+Math.sin(col*.105-t*1.6)*7;
   let sampleX=x;
@@ -555,6 +555,9 @@ function draw(now=performance.now()){
    else if(glitchBurst&&glitchType===2&&rowJitter>.83&&rowJitter<.90)level*=.62;
    else if(glitchBurst&&glitchType===0&&ledJitter>.94)level*=.55;
   }
+  if(pattern==='rog-alternate'&&level>.12)level*=((row+col)%2===0?1:.52);
+  if(effect==='rog-sweep'&&level>.12){const phase=((x+y*.58-t*170)%280+280)%280;const sweep=Math.max(0,1-Math.abs(phase-140)/72);level*=.24+sweep*.76;}
+  if(effect==='rog-alternate'&&level>.12){const phase=(row+col)%2;level*=.22+.78*(.5+.5*Math.sin(t*3.2+phase*Math.PI));}
   const active=level>.14;
   const r=radius;
   // Socket and inactive lens are cached in socketLayer; only active LEDs are painted per frame.
@@ -569,7 +572,7 @@ function draw(now=performance.now()){
    }
    const a=Math.min(1,brightness*pulse*level*flicker);
    const sprite=getLedSprite(r,color,glow);
-   const ledSize=r*2.98;
+   const ledSize=r*2.98*.91;
    ctx.globalAlpha=a;
    ctx.drawImage(sprite,x-ledSize/2,y-ledSize/2,ledSize,ledSize);
    ctx.globalAlpha=1;
@@ -581,12 +584,12 @@ function draw(now=performance.now()){
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelAnimationFrame(raf);raf=0;}else if(custom.classList.contains('active')){start=performance.now();draw();}});
 function downloadBlob(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);}
-function exportPng(){draw();canvas.toBlob(blob=>{if(blob)downloadBlob(blob,'WALL-Matrix.png');},'image/png');}
+function exportPng(){lastPaint=0;draw();canvas.toBlob(blob=>{if(blob)downloadBlob(blob,'WALL-Matrix.png');},'image/png');}
 $('avExportPng').addEventListener('click',exportPng);
 $('avReset').addEventListener('click',()=>{applyState({...defaults,color:'#f4f4f4',imageSource:null});imageSource=null;saveFrame();checkpoint();});
 $('avUndo').addEventListener('click',()=>{if(historyIndex>0){historyIndex--;applyState(history[historyIndex]);saveFrame();}});
 $('avRedo').addEventListener('click',()=>{if(historyIndex<history.length-1){historyIndex++;applyState(history[historyIndex]);saveFrame();}});
-['message','effect','brightness','glow','size','speed','avFontSize','avFont','avRows','avTextToggle'].forEach(id=>{
+['message','effect','brightness','glow','size','speed','avFontSize','avFont','avTextToggle','avLedPattern'].forEach(id=>{
  $(id).addEventListener('input',()=>{updateOutputs();change();});
  $(id).addEventListener('change',()=>{updateOutputs();draw();checkpoint();saveFrame(true);});
 });
@@ -607,7 +610,8 @@ $('avFile').addEventListener('change',e=>{
 $('avZoomIn').addEventListener('click',()=>{zoom=Math.min(160,zoom+10);$('avZoomLabel').textContent=zoom+'%';canvas.style.transform='scale('+zoom/100+')'+(rotated?' rotate(180deg)':'');});
 $('avZoomOut').addEventListener('click',()=>{zoom=Math.max(60,zoom-10);$('avZoomLabel').textContent=zoom+'%';canvas.style.transform='scale('+zoom/100+')'+(rotated?' rotate(180deg)':'');});
 $('avRotate').addEventListener('click',()=>{rotated=!rotated;canvas.style.transform='scale('+zoom/100+')'+(rotated?' rotate(180deg)':'');});
-$('avPreviewToggle').addEventListener('change',()=>{lastPaint=0;draw();});
+$('avPreviewToggle').addEventListener('change',()=>{lastPaint=0;change();checkpoint();saveFrame(true);});
+ $('avLoopToggle').addEventListener('change',()=>{checkpoint();saveFrame(true);});
 document.querySelectorAll('[data-av-mode]').forEach(b=>b.addEventListener('click',()=>{
  document.querySelectorAll('[data-av-mode]').forEach(x=>x.classList.toggle('active',x===b));
  const mode=b.dataset.avMode;
