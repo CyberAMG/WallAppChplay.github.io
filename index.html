@@ -291,7 +291,7 @@ body.menu-visible main{filter:brightness(.65);pointer-events:none}
    <div class="field"><label for="speed">Scroll speed <output id="speedOut">5</output></label><input id="speed" type="range" min="1" max="10" value="5"></div>
   </div></details>
   <details class="av-accordion" open><summary>LED & Animation Settings</summary><div class="av-accordion-body">
-   <div class="field"><label for="avLedEngine">LED engine</label><select id="avLedEngine"><option value="current" selected>Current Matrix · 19,110 LEDs</option><option value="810">810 LED Hardware Simulation · 30 × 27</option></select></div>
+   <div class="field"><label for="avLedEngine">LED engine</label><select id="avLedEngine"><option value="current" selected>Current Matrix · 23,000 LEDs</option><option value="810">810 LED Hardware Simulation · 30 × 27</option></select></div>
    <div class="field"><label for="avLedPattern">LED arrangement</label><select id="avLedPattern"><option value="rog-stagger" selected>ROG SCAR · Staggered</option><option value="rog-alternate">ROG SCAR · Alternating</option><option value="grid">Straight grid</option></select></div>
    <div class="field"><label>LED color</label><div class="color-row"><button class="swatch selected" data-color="#f4f4f4" style="background:#f4f4f4"></button><button class="swatch" data-color="#ff343d" style="background:#ff343d"></button><button class="swatch" data-color="#00b8ff" style="background:#00b8ff"></button><button class="swatch" data-color="#a66bff" style="background:#a66bff"></button><button class="swatch" data-color="#00e59b" style="background:#00e59b"></button></div></div>
    <div class="field"><label for="brightness">Brightness <output id="brightnessOut">85%</output></label><input id="brightness" type="range" min="10" max="100" value="85"></div>
@@ -521,12 +521,12 @@ function draw(now=performance.now()){
    let x=scrollMode?scrollOffset+copy*scrollDistance:w/2;
    if(glitchMode&&glitchBurst)x+=(ledNoise(glitchBeat,i,5)-.5)*30;
    const y=baseY+i*lineHeight;mctx.lineWidth=Math.max(1.1,fitted*.025);mctx.strokeStyle='#fff';
-   const strongGlyph=glitchMode&&glitchBurst&&ledNoise(glitchBeat,i+copy*97,701)<.20;
+   const line=safeLines[i],strongGlyph=glitchMode&&glitchBurst&&ledNoise(glitchBeat,i+copy*97,701)<.20,strongChar=strongGlyph?Math.floor(ledNoise(glitchBeat,i+copy*97,703)*Math.max(1,line.length)):-1;
    if(strongGlyph){
-    const line=safeLines[i],lineWidth=mctx.measureText(line).width;let cursor=x-lineWidth/2;
+    const lineWidth=mctx.measureText(line).width;let cursor=x-lineWidth/2;
     mctx.save();mctx.textAlign='left';
     for(let ch=0;ch<line.length;ch++){
-     const glyph=line[ch],gw=mctx.measureText(glyph).width,hit=ledNoise(glitchBeat,ch+i*131+copy*977,709)<.20;
+     const glyph=line[ch],gw=mctx.measureText(glyph).width,hit=ch===strongChar;
      if(hit){mctx.save();mctx.translate(cursor+gw/2+(ledNoise(glitchBeat,ch,711)-.5)*fitted*.13,y+(ledNoise(glitchBeat,ch,713)-.5)*fitted*.16);mctx.scale(1.5,1);mctx.strokeText(glyph,-gw/2,0);mctx.fillText(glyph,-gw/2,0);mctx.restore();}
      else{mctx.strokeText(glyph,cursor,y);mctx.fillText(glyph,cursor,y);}
      cursor+=gw;
