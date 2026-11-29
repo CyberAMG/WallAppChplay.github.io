@@ -404,35 +404,23 @@ function hexRgb(hex){const n=parseInt(hex.slice(1),16);return[(n>>16)&255,(n>>8)
 function ledNoise(col,row,bucket){let n=((col*73856093)^(row*19349663)^(bucket*83492791))>>>0;n=Math.imul(n^(n>>>13),1274126177)>>>0;return n/4294967295;}
 let ledSpriteCache={key:'',canvas:null};
 function getCncLedSprite(radius,color,glow){
- const key='cnc-flat:'+color+':'+Math.round(radius*10)+':'+Math.round(glow*20);
+ const key='cnc-uniform:'+color+':'+Math.round(radius*10);
  if(ledSpriteCache.key===key&&ledSpriteCache.canvas)return ledSpriteCache.canvas;
  const s=document.createElement('canvas');s.width=s.height=64;
  const g=s.getContext('2d'),rgb=hexRgb(color),col='rgb('+rgb.join(',')+')';
- const halo=g.createRadialGradient(32,32,12,32,32,25);
- halo.addColorStop(0,'rgba('+rgb.join(',')+','+(.12+.12*glow)+')');
- halo.addColorStop(1,'rgba('+rgb.join(',')+',0)');
- g.fillStyle=halo;g.fillRect(0,0,64,64);
- // CNC socket remains metallic; the emitting LED face is one flat, uniform color.
- g.beginPath();g.arc(32,32,27,0,Math.PI*2);g.fillStyle='#080a0e';g.fill();
- g.beginPath();g.arc(32,32,25.2,0,Math.PI*2);g.fillStyle='#454b54';g.fill();
- g.beginPath();g.arc(32,32,22.8,0,Math.PI*2);g.fillStyle='#171b21';g.fill();
- g.beginPath();g.arc(32,32,19.3,0,Math.PI*2);g.fillStyle='#030507';g.fill();
- g.beginPath();g.arc(32,32,13.7,0,Math.PI*2);g.fillStyle=col;g.fill();
+ // Plain dark socket with one flat diffuser. No rings, bevels, glow or highlights.
+ g.beginPath();g.arc(32,32,22,0,Math.PI*2);g.fillStyle='#090a0c';g.fill();
+ g.beginPath();g.arc(32,32,16.5,0,Math.PI*2);g.fillStyle=col;g.fill();
  ledSpriteCache={key,canvas:s};return s;
 }
 function getLedSprite(radius,color,glow){
- const key='flat:'+color+':'+Math.round(radius*10)+':'+Math.round(glow*20);
+ const key='uniform:'+color+':'+Math.round(radius*10);
  if(ledSpriteCache.key===key&&ledSpriteCache.canvas)return ledSpriteCache.canvas;
  const s=document.createElement('canvas');s.width=s.height=64;
  const g=s.getContext('2d'),rgb=hexRgb(color),col='rgb('+rgb.join(',')+')';
- const halo=g.createRadialGradient(32,32,12,32,32,24);
- halo.addColorStop(0,'rgba('+rgb.join(',')+','+(.12+.12*glow)+')');
- halo.addColorStop(1,'rgba('+rgb.join(',')+',0)');
- g.fillStyle=halo;g.fillRect(0,0,64,64);
- g.beginPath();g.arc(32,32,18.5,0,Math.PI*2);g.fillStyle='#17191d';g.fill();
- g.lineWidth=1.2;g.strokeStyle='#30343b';g.stroke();
- // Flat diffuser: no white hotspot, gloss, gradient or specular streak.
- g.beginPath();g.arc(32,32,16.4,0,Math.PI*2);g.fillStyle=col;g.fill();
+ // Flat, uniform LED face: no gradient, halo, rim, gloss or white highlight.
+ g.beginPath();g.arc(32,32,20,0,Math.PI*2);g.fillStyle='#090a0c';g.fill();
+ g.beginPath();g.arc(32,32,16.5,0,Math.PI*2);g.fillStyle=col;g.fill();
  ledSpriteCache={key,canvas:s};return s;
 }
 function draw(now=performance.now()){
@@ -551,16 +539,11 @@ function draw(now=performance.now()){
   raf=requestAnimationFrame(draw);return;
  }
  if(engine==='810'){
-  // Each site is a real-looking machined recess: dark bore, metal land and a narrow chamfer highlight.
-  ctx.save();ctx.lineWidth=Math.max(.65,pitch*.035);
+  // Uniform dark LED mounting points only; no decorative CNC rings or bright arcs.
+  ctx.save();
   for(let row=0;row<rows;row++)for(let col=0;col<cols;col++){
    const hx=left+(col+(stagger&&row%2?.5:0))*sx,hy=top+row*sy;
-   const outer=pitch*.405,inner=pitch*.335,bore=pitch*.275;
-   ctx.beginPath();ctx.arc(hx,hy,outer,0,Math.PI*2);ctx.fillStyle='#11151b';ctx.fill();
-   ctx.beginPath();ctx.arc(hx,hy,outer*.91,Math.PI*1.05,Math.PI*1.92);ctx.strokeStyle='rgba(174,185,199,.58)';ctx.stroke();
-   ctx.beginPath();ctx.arc(hx,hy,inner,0,Math.PI*2);ctx.fillStyle='#303741';ctx.fill();
-   ctx.beginPath();ctx.arc(hx,hy,bore,0,Math.PI*2);ctx.fillStyle='#05070a';ctx.fill();
-   ctx.beginPath();ctx.arc(hx,hy,bore*.83,Math.PI*1.08,Math.PI*1.9);ctx.strokeStyle='rgba(0,0,0,.92)';ctx.stroke();
+   ctx.beginPath();ctx.arc(hx,hy,pitch*.34,0,Math.PI*2);ctx.fillStyle='#090a0c';ctx.fill();
   }
   ctx.restore();
  }
