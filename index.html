@@ -455,7 +455,14 @@ function draw(now=performance.now()){
  if(engine==='810'&&pwmLevels.length!==810)pwmLevels=new Float32Array(810);
  const pwmDt=pwmTime?Math.min(.05,(now-pwmTime)/1000):.016;pwmTime=now;
  const pwmBlend=1-Math.exp(-pwmDt/.045);
- const sx=(right-left)/(cols-1+(stagger?.5:0)),sy=(bottom-top)/(rows-1),pitch=Math.min(sx,sy);
+ // Build a geometrically uniform LED lattice. In staggered mode, adjacent
+ // rows must be sqrt(3)/2 of the horizontal pitch for equal nearest-neighbor spacing.
+ const spanX=right-left,spanY=bottom-top;
+ const pitch=stagger?Math.min(spanX/(cols-1+.5),spanY/((rows-1)*Math.sqrt(3)/2)):Math.min(spanX/(cols-1),spanY/(rows-1));
+ const sx=pitch,sy=stagger?pitch*Math.sqrt(3)/2:pitch;
+ // Center the complete lattice instead of stretching rows to fill the canvas.
+ const gridLeft=(w-(cols-1+(stagger?.5:0))*sx)/2;
+ const gridTop=(h-(rows-1)*sy)/2;
  const radius=pitch*(.265+dot*.043);
  // Reset the visible canvas drawing state every frame so no prior transform,
  // clipping, filter or blend mode can distort or cover the LED circles.
@@ -576,7 +583,7 @@ function draw(now=performance.now()){
  // Background remains one perfectly uniform black layer in every LED mode.
 
  for(let row=0;row<rows;row++)for(let col=0;col<cols;col++){
-  const x=left+(col+(stagger&&row%2?.5:0))*sx,y=top+row*sy;
+  const x=gridLeft+(col+(stagger&&row%2?.5:0))*sx,y=gridTop+row*sy;
   let sampleY=y;
   if(effect==='wave')sampleY=y+Math.sin(col*.105-t*1.6)*7;
   let sampleX=x;
