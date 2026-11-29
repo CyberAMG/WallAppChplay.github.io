@@ -403,6 +403,33 @@ function change(){draw();if(frames.length)saveFrame(false,false);$('applyEffect'
 function hexRgb(hex){const n=parseInt(hex.slice(1),16);return[(n>>16)&255,(n>>8)&255,n&255];}
 function ledNoise(col,row,bucket){let n=((col*73856093)^(row*19349663)^(bucket*83492791))>>>0;n=Math.imul(n^(n>>>13),1274126177)>>>0;return n/4294967295;}
 let ledSpriteCache={key:'',canvas:null};
+function getCncLedSprite(radius,color,glow){
+ const key='cnc:'+color+':'+Math.round(radius*10)+':'+Math.round(glow*20);
+ if(ledSpriteCache.key===key&&ledSpriteCache.canvas)return ledSpriteCache.canvas;
+ const s=document.createElement('canvas');s.width=s.height=64;
+ const g=s.getContext('2d'),rgb=hexRgb(color),col='rgb('+rgb.join(',')+')';
+ let halo=g.createRadialGradient(32,32,7,32,32,31);
+ halo.addColorStop(0,'rgba('+rgb.join(',')+','+(.18+.2*glow)+')');
+ halo.addColorStop(.48,'rgba('+rgb.join(',')+','+(.08+.1*glow)+')');
+ halo.addColorStop(1,'rgba('+rgb.join(',')+',0)');
+ g.fillStyle=halo;g.fillRect(0,0,64,64);
+ // CNC-cut aluminum lip and layered chamfer.
+ g.beginPath();g.arc(32,32,27,0,Math.PI*2);g.fillStyle='#080a0e';g.fill();
+ g.beginPath();g.arc(32,32,25.2,0,Math.PI*2);g.fillStyle='#606975';g.fill();
+ g.beginPath();g.arc(32,32,23.7,0,Math.PI*2);g.fillStyle='#252b34';g.fill();
+ g.beginPath();g.arc(32,32,21.7,0,Math.PI*2);g.fillStyle='#0b0e13';g.fill();
+ g.beginPath();g.arc(32,32,19.3,0,Math.PI*2);g.fillStyle='#030507';g.fill();
+ // Diffuser is recessed below the metal opening, not a large glossy bulb.
+ let lens=g.createRadialGradient(27,26,1,32,32,14);
+ lens.addColorStop(0,'rgba(255,255,255,.98)');
+ lens.addColorStop(.18,col);lens.addColorStop(.58,col);
+ lens.addColorStop(.82,'rgba('+rgb.join(',')+',.9)');
+ lens.addColorStop(1,'rgba('+rgb.join(',')+',.28)');
+ g.beginPath();g.arc(32,32,13.7,0,Math.PI*2);g.fillStyle=lens;g.fill();
+ g.beginPath();g.arc(32,32,13.7,0,Math.PI*2);g.lineWidth=1;g.strokeStyle='rgba(220,229,240,.52)';g.stroke();
+ g.beginPath();g.ellipse(27.5,26.5,3.1,1.25,-.65,0,Math.PI*2);g.fillStyle='rgba(255,255,255,.72)';g.fill();
+ ledSpriteCache={key,canvas:s};return s;
+}
 function getLedSprite(radius,color,glow){
  const key=color+':'+Math.round(radius*10)+':'+Math.round(glow*20);
  if(ledSpriteCache.key===key&&ledSpriteCache.canvas)return ledSpriteCache.canvas;
@@ -530,11 +557,16 @@ function draw(now=performance.now()){
   raf=requestAnimationFrame(draw);return;
  }
  if(engine==='810'){
-  // CNC-style optical aperture plate: 810 dark micro-holes under the individual LEDs.
-  ctx.save();ctx.fillStyle='rgba(17,20,26,.92)';ctx.strokeStyle='rgba(53,59,70,.42)';ctx.lineWidth=Math.max(.6,pitch*.025);
+  // Each site is a real-looking machined recess: dark bore, metal land and a narrow chamfer highlight.
+  ctx.save();ctx.lineWidth=Math.max(.65,pitch*.035);
   for(let row=0;row<rows;row++)for(let col=0;col<cols;col++){
    const hx=left+(col+(stagger&&row%2?.5:0))*sx,hy=top+row*sy;
-   ctx.beginPath();ctx.arc(hx,hy,Math.max(1,pitch*.115),0,Math.PI*2);ctx.fill();ctx.stroke();
+   const outer=pitch*.405,inner=pitch*.335,bore=pitch*.275;
+   ctx.beginPath();ctx.arc(hx,hy,outer,0,Math.PI*2);ctx.fillStyle='#11151b';ctx.fill();
+   ctx.beginPath();ctx.arc(hx,hy,outer*.91,Math.PI*1.05,Math.PI*1.92);ctx.strokeStyle='rgba(174,185,199,.58)';ctx.stroke();
+   ctx.beginPath();ctx.arc(hx,hy,inner,0,Math.PI*2);ctx.fillStyle='#303741';ctx.fill();
+   ctx.beginPath();ctx.arc(hx,hy,bore,0,Math.PI*2);ctx.fillStyle='#05070a';ctx.fill();
+   ctx.beginPath();ctx.arc(hx,hy,bore*.83,Math.PI*1.08,Math.PI*1.9);ctx.strokeStyle='rgba(0,0,0,.92)';ctx.stroke();
   }
   ctx.restore();
  }
@@ -592,7 +624,7 @@ function draw(now=performance.now()){
     else if(glitchType===2&&noise>.975)flicker=.76;
    }
    const a=Math.min(1,brightness*pulse*level*flicker);
-   const sprite=getLedSprite(r,color,glow);
+   const sprite=engine==='810'?getCncLedSprite(r,color,glow):getLedSprite(r,color,glow);
    const ledSize=r*2.98*.798;
    ctx.globalAlpha=a;
    ctx.drawImage(sprite,x-ledSize/2,y-ledSize/2,ledSize,ledSize);
