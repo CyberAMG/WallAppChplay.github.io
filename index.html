@@ -7,7 +7,7 @@
 <title>MatrixStudio</title>
 <style>
 @import url('https://fonts.cdnfonts.com/css/rog-lyonstype');
-@import url('https://fonts.googleapis.com/css2?family=Michroma&family=Oxanium:wght@400;500;600;700;800&family=Chakra+Petch:wght@400;500;600;700&family=Orbitron:wght@500;600;700;800&family=Rajdhani:wght@500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Oxanium:wght@400;500;600;700;800&family=Chakra+Petch:wght@400;500;600;700&family=Orbitron:wght@500;600;700;800&family=Rajdhani:wght@500;600;700&display=swap');
 :root{color-scheme:dark;--bg:#08090c;--panel:#111319;--panel2:#171a22;--line:#252a35;--muted:#858b99;--white:#f4f6fb;--accent:#ff343d;--sidebar:270px}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
@@ -483,8 +483,8 @@ function draw(now=performance.now()){
   mctx.drawImage(imageSource,ix,(h-ih)/2,iw,ih);
  }else if($('avTextToggle').checked){
   const family=$('avFont').value;
-  const fontName=family==='scar-pixel'?'Michroma':(family==='Repgam'||family==='Repgam Italic'?'Repgam':family);
-  const fontWeight=family==='scar-pixel'||family==='Repgam'||family==='Repgam Italic'?'400':(family==='Oxanium'||family==='Orbitron'?'700':'600');
+  const fontName=family==='scar-pixel'?'Oxanium':(family==='Repgam'||family==='Repgam Italic'?'Repgam':family);
+  const fontWeight=family==='scar-pixel'||family==='Oxanium'||family==='Orbitron'?'700':(family==='Repgam'||family==='Repgam Italic'?'400':'600');
   const fontStyle=family==='Repgam Italic'?'italic ':'';
   let fitted=fontSize;
   const maxW=w*.995,maxH=h*.985;
@@ -520,17 +520,17 @@ function draw(now=performance.now()){
    let x=scrollMode?scrollOffset+copy*scrollDistance:w/2;
    if(glitchMode&&glitchBurst)x+=(ledNoise(glitchBeat,i,5)-.5)*30;
    mctx.lineWidth=Math.max(1.1,fitted*.025);mctx.strokeStyle='#fff';
-   if(family!=='scar-pixel' && scrollMode){
+   if(scrollMode){
     mctx.strokeText(safeLines[i],x,baseY+i*lineHeight);
     mctx.fillText(safeLines[i],x,baseY+i*lineHeight);
    }else{
-    if(family!=='scar-pixel')mctx.strokeText(safeLines[i],x,baseY+i*lineHeight,maxW);
+    mctx.strokeText(safeLines[i],x,baseY+i*lineHeight,maxW);
     mctx.fillText(safeLines[i],x,baseY+i*lineHeight,maxW);
    }
   }
   if(family==='scar-pixel'){
    // Clean SCAR-style pixel typography: square sampling without a soft outline.
-   const pixelStep=Math.max(2,Math.round(pitch*.82));
+   const pixelStep=Math.max(2,Math.round(pitch*.62));
    const low=document.createElement('canvas');low.width=Math.max(1,Math.ceil(w/pixelStep));low.height=Math.max(1,Math.ceil(h/pixelStep));
    const lowCtx=low.getContext('2d');lowCtx.imageSmoothingEnabled=false;lowCtx.drawImage(mask,0,0,low.width,low.height);
    mctx.clearRect(0,0,w,h);mctx.imageSmoothingEnabled=false;mctx.drawImage(low,0,0,w,h);mctx.imageSmoothingEnabled=true;
