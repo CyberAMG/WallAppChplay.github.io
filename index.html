@@ -291,6 +291,7 @@ body.menu-visible main{filter:brightness(.65);pointer-events:none}
    <div class="field"><label for="speed">Scroll speed <output id="speedOut">5</output></label><input id="speed" type="range" min="1" max="10" value="5"></div>
   </div></details>
   <details class="av-accordion" open><summary>LED & Animation Settings</summary><div class="av-accordion-body">
+   <div class="field"><label for="avLedEngine">LED engine</label><select id="avLedEngine"><option value="current" selected>Current Matrix · 19,110 LEDs</option><option value="810">810 LED Hardware Simulation · 30 × 27</option></select></div>
    <div class="field"><label for="avLedPattern">LED arrangement</label><select id="avLedPattern"><option value="rog-stagger" selected>ROG SCAR · Staggered</option><option value="rog-alternate">ROG SCAR · Alternating</option><option value="grid">Straight grid</option></select></div>
    <div class="field"><label>LED color</label><div class="color-row"><button class="swatch selected" data-color="#f4f4f4" style="background:#f4f4f4"></button><button class="swatch" data-color="#ff343d" style="background:#ff343d"></button><button class="swatch" data-color="#00b8ff" style="background:#00b8ff"></button><button class="swatch" data-color="#a66bff" style="background:#a66bff"></button><button class="swatch" data-color="#00e59b" style="background:#00e59b"></button></div></div>
    <div class="field"><label for="brightness">Brightness <output id="brightnessOut">85%</output></label><input id="brightness" type="range" min="10" max="100" value="85"></div>
@@ -315,10 +316,11 @@ const home=$('home');
 const custom=$('custom');
 let raf=0, lastPaint=0, start=performance.now(), color='#f4f4f4', imageSource=null, imageUrl=null;
 let zoom=100, rotated=false, frames=[], currentFrame=0, frameTimer=null, recorder=null, recordChunks=[];
+ let pwmLevels=new Float32Array(810),pwmTime=0;
 const canvas=$('ledCanvas'),ctx=canvas.getContext('2d',{alpha:false});
 const mask=document.createElement('canvas');mask.width=canvas.width;mask.height=canvas.height;
 const mctx=mask.getContext('2d',{willReadFrequently:true});
-const defaults={message:'WALL STUDIO',effect:'scroll',brightness:85,glow:70,size:5,speed:5,fontSize:240,font:'Repgam',ledPattern:'rog-stagger',textEnabled:true,ledPower:true,loop:true,duration:2};
+const defaults={message:'WALL STUDIO',effect:'scroll',brightness:85,glow:70,size:5,speed:5,fontSize:240,font:'Repgam',ledEngine:'current',ledPattern:'rog-stagger',textEnabled:true,ledPower:true,loop:true,duration:2};
 function setMenu(open){zone.classList.toggle('open',open);zone.classList.remove('hover-open');}
 function syncMenu(){document.body.classList.toggle('menu-visible',zone.classList.contains('open')||zone.classList.contains('hover-open'));}
 const hoverEdge=64;
@@ -358,7 +360,7 @@ document.querySelectorAll('[data-filter]').forEach(b=>b.addEventListener('click'
 document.querySelectorAll('.heart').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();b.classList.toggle('saved');b.textContent=b.classList.contains('saved')?'♥':'♡';if(activeCategory==='Favorites')filter('Favorites');}));
 
 function readState(){
- return {message:$('message').value,effect:$('effect').value,brightness:+$('brightness').value,glow:+$('glow').value,size:+$('size').value,speed:+$('speed').value,fontSize:+$('avFontSize').value,font:$('avFont').value,ledPattern:$('avLedPattern').value,textEnabled:$('avTextToggle').checked,ledPower:$('avPreviewToggle').checked,loop:$('avLoopToggle').checked,duration:+$('avDuration').value,color,imageSource};
+ return {message:$('message').value,effect:$('effect').value,brightness:+$('brightness').value,glow:+$('glow').value,size:+$('size').value,speed:+$('speed').value,fontSize:+$('avFontSize').value,font:$('avFont').value,ledEngine:$('avLedEngine').value,ledPattern:$('avLedPattern').value,textEnabled:$('avTextToggle').checked,ledPower:$('avPreviewToggle').checked,loop:$('avLoopToggle').checked,duration:+$('avDuration').value,color,imageSource};
 }
 function updateOutputs(){
  ['brightness','glow','size','speed'].forEach(id=>$(id+'Out').textContent=$(id).value+(id==='brightness'||id==='glow'?'%':''));
@@ -367,7 +369,7 @@ function updateOutputs(){
 }
 function applyState(st){
  $('message').value=st.message;$('effect').value=st.effect;$('brightness').value=st.brightness;$('glow').value=st.glow;
- $('size').value=st.size;$('speed').value=st.speed;$('avFontSize').value=st.fontSize;$('avFont').value=st.font||'Repgam';$('avLedPattern').value=st.ledPattern||'rog-stagger';$('avTextToggle').checked=st.textEnabled!==false;$('avPreviewToggle').checked=st.ledPower!==false;$('avLoopToggle').checked=st.loop!==false;
+ $('size').value=st.size;$('speed').value=st.speed;$('avFontSize').value=st.fontSize;$('avFont').value=st.font||'Repgam';$('avLedEngine').value=st.ledEngine||'current';$('avLedPattern').value=st.ledPattern||'rog-stagger';$('avTextToggle').checked=st.textEnabled!==false;$('avPreviewToggle').checked=st.ledPower!==false;$('avLoopToggle').checked=st.loop!==false;
  $('avDuration').value=st.duration;color=st.color;imageSource=st.imageSource||null;
  document.querySelectorAll('.swatch').forEach(b=>b.classList.toggle('selected',b.dataset.color===color));
  updateOutputs();start=performance.now();draw();
@@ -428,13 +430,17 @@ function getLedSprite(radius,color,glow){
 function draw(now=performance.now()){
  cancelAnimationFrame(raf);raf=0;
  if(document.hidden)return;
- if(now-lastPaint<30){raf=requestAnimationFrame(draw);return;}
+ const engine=$('avLedEngine').value;
+ if(now-lastPaint<(engine==='810'?16:30)){raf=requestAnimationFrame(draw);return;}
  lastPaint=now;
  if(!custom.classList.contains('active'))return;
  const w=canvas.width,h=canvas.height,t=(now-start)/1000;
  const effect=$('effect').value,scrollMode=effect==='scroll'||effect==='scroll-glitch',glitchMode=effect==='glitch'||effect==='scroll-glitch',brightness=+$('brightness').value/100,glow=+$('glow').value/100,dot=+$('size').value;
  const glitchCycle=Math.floor(t/1.25),glitchLocal=(t/1.25)%1,glitchSeed=ledNoise(glitchCycle,19,7),glitchRoll=ledNoise(glitchCycle,37,11),glitchPower=(glitchRoll>.91?2.45:glitchRoll>.76?1.55:1)*1.08,glitchQuick=glitchRoll>.83&&glitchRoll<=.91,glitchStart=.07+ledNoise(glitchCycle,23,9)*.36,glitchLength=glitchQuick?.035+ledNoise(glitchCycle,39,5)*.045:(.12+ledNoise(glitchCycle,29,5)*.15)*(glitchPower>2?1.12:1),glitchBurst=glitchMode&&glitchSeed>.10&&glitchLocal>glitchStart&&glitchLocal<glitchStart+glitchLength,glitchType=Math.floor(ledNoise(glitchCycle,31,4)*4),glitchTick=Math.floor(t*8),glitchBeat=glitchCycle;
- const cols=210,rows=91,left=8,right=w-8,top=8,bottom=h-8,pattern=$('avLedPattern').value,stagger=pattern!=='grid';
+ const cols=engine==='810'?30:210,rows=engine==='810'?27:91,left=8,right=w-8,top=8,bottom=h-8,pattern=$('avLedPattern').value,stagger=pattern!=='grid';
+ if(engine==='810'&&pwmLevels.length!==810)pwmLevels=new Float32Array(810);
+ const pwmDt=pwmTime?Math.min(.05,(now-pwmTime)/1000):.016;pwmTime=now;
+ const pwmBlend=1-Math.exp(-pwmDt/.045);
  const sx=(right-left)/(cols-1+(stagger?.5:0)),sy=(bottom-top)/(rows-1),pitch=Math.min(sx,sy);
  const radius=pitch*(.265+dot*.043);
  ctx.globalAlpha=1;ctx.fillStyle='#000';ctx.fillRect(0,0,w,h);
@@ -523,6 +529,15 @@ function draw(now=performance.now()){
   ctx.fillStyle='#000000';ctx.fillRect(0,0,w,h);
   raf=requestAnimationFrame(draw);return;
  }
+ if(engine==='810'){
+  // CNC-style optical aperture plate: 810 dark micro-holes under the individual LEDs.
+  ctx.save();ctx.fillStyle='rgba(17,20,26,.92)';ctx.strokeStyle='rgba(53,59,70,.42)';ctx.lineWidth=Math.max(.6,pitch*.025);
+  for(let row=0;row<rows;row++)for(let col=0;col<cols;col++){
+   const hx=left+(col+(stagger&&row%2?.5:0))*sx,hy=top+row*sy;
+   ctx.beginPath();ctx.arc(hx,hy,Math.max(1,pitch*.115),0,Math.PI*2);ctx.fill();ctx.stroke();
+  }
+  ctx.restore();
+ }
  for(let row=0;row<rows;row++)for(let col=0;col<cols;col++){
   const x=left+(col+(stagger&&row%2?.5:0))*sx,y=top+row*sy;
   let sampleY=y;
@@ -558,7 +573,13 @@ function draw(now=performance.now()){
   if(pattern==='rog-alternate'&&level>.12)level*=((row+col)%2===0?1:.52);
   if(effect==='rog-sweep'&&level>.12){const phase=((x+y*.58-t*170)%280+280)%280;const sweep=Math.max(0,1-Math.abs(phase-140)/72);level*=.24+sweep*.76;}
   if(effect==='rog-alternate'&&level>.12){const phase=(row+col)%2;level*=.22+.78*(.5+.5*Math.sin(t*3.2+phase*Math.PI));}
-  const active=level>.14;
+  if(engine==='810'){
+   // 8-bit target intensity and temporal interpolation approximate PWM-style fade.
+   const ledIndex=row*cols+col,target=Math.round(Math.max(0,Math.min(1,level))*255)/255;
+   level=pwmLevels[ledIndex]+(target-pwmLevels[ledIndex])*pwmBlend;
+   pwmLevels[ledIndex]=level;
+  }
+  const active=level>.012;
   const r=radius;
   // Socket and inactive lens are cached in socketLayer; only active LEDs are painted per frame.
   if(active){
@@ -589,8 +610,8 @@ $('avExportPng').addEventListener('click',exportPng);
 $('avReset').addEventListener('click',()=>{applyState({...defaults,color:'#f4f4f4',imageSource:null});imageSource=null;saveFrame();checkpoint();});
 $('avUndo').addEventListener('click',()=>{if(historyIndex>0){historyIndex--;applyState(history[historyIndex]);saveFrame();}});
 $('avRedo').addEventListener('click',()=>{if(historyIndex<history.length-1){historyIndex++;applyState(history[historyIndex]);saveFrame();}});
-['message','effect','brightness','glow','size','speed','avFontSize','avFont','avTextToggle','avLedPattern'].forEach(id=>{
- $(id).addEventListener('input',()=>{updateOutputs();change();});
+['message','effect','brightness','glow','size','speed','avFontSize','avFont','avTextToggle','avLedPattern','avLedEngine'].forEach(id=>{
+ $(id).addEventListener('input',()=>{if(id==='avLedEngine'){pwmLevels=new Float32Array(810);pwmTime=0;}updateOutputs();change();});
  $(id).addEventListener('change',()=>{updateOutputs();draw();checkpoint();saveFrame(true);});
 });
 $('avDuration').addEventListener('input',()=>{updateOutputs();if(frames.length){frames[currentFrame].duration=+$('avDuration').value;renderFrames();}});
