@@ -404,54 +404,35 @@ function hexRgb(hex){const n=parseInt(hex.slice(1),16);return[(n>>16)&255,(n>>8)
 function ledNoise(col,row,bucket){let n=((col*73856093)^(row*19349663)^(bucket*83492791))>>>0;n=Math.imul(n^(n>>>13),1274126177)>>>0;return n/4294967295;}
 let ledSpriteCache={key:'',canvas:null};
 function getCncLedSprite(radius,color,glow){
- const key='cnc:'+color+':'+Math.round(radius*10)+':'+Math.round(glow*20);
+ const key='cnc-flat:'+color+':'+Math.round(radius*10)+':'+Math.round(glow*20);
  if(ledSpriteCache.key===key&&ledSpriteCache.canvas)return ledSpriteCache.canvas;
  const s=document.createElement('canvas');s.width=s.height=64;
  const g=s.getContext('2d'),rgb=hexRgb(color),col='rgb('+rgb.join(',')+')';
- let halo=g.createRadialGradient(32,32,7,32,32,22);
- halo.addColorStop(0,'rgba('+rgb.join(',')+','+(.126+.14*glow)+')');
- halo.addColorStop(.48,'rgba('+rgb.join(',')+','+(.056+.07*glow)+')');
+ const halo=g.createRadialGradient(32,32,12,32,32,25);
+ halo.addColorStop(0,'rgba('+rgb.join(',')+','+(.12+.12*glow)+')');
  halo.addColorStop(1,'rgba('+rgb.join(',')+',0)');
  g.fillStyle=halo;g.fillRect(0,0,64,64);
- // CNC-cut aluminum lip and layered chamfer.
+ // CNC socket remains metallic; the emitting LED face is one flat, uniform color.
  g.beginPath();g.arc(32,32,27,0,Math.PI*2);g.fillStyle='#080a0e';g.fill();
- g.beginPath();g.arc(32,32,25.2,0,Math.PI*2);g.fillStyle='#606975';g.fill();
- g.beginPath();g.arc(32,32,23.7,0,Math.PI*2);g.fillStyle='#252b34';g.fill();
- g.beginPath();g.arc(32,32,21.7,0,Math.PI*2);g.fillStyle='#0b0e13';g.fill();
+ g.beginPath();g.arc(32,32,25.2,0,Math.PI*2);g.fillStyle='#454b54';g.fill();
+ g.beginPath();g.arc(32,32,22.8,0,Math.PI*2);g.fillStyle='#171b21';g.fill();
  g.beginPath();g.arc(32,32,19.3,0,Math.PI*2);g.fillStyle='#030507';g.fill();
- // Diffuser is recessed below the metal opening, not a large glossy bulb.
- let lens=g.createRadialGradient(27,26,1,32,32,14);
- lens.addColorStop(0,'rgba(255,255,255,.98)');
- lens.addColorStop(.18,col);lens.addColorStop(.58,col);
- lens.addColorStop(.82,'rgba('+rgb.join(',')+',.9)');
- lens.addColorStop(1,'rgba('+rgb.join(',')+',.28)');
- g.beginPath();g.arc(32,32,13.7,0,Math.PI*2);g.fillStyle=lens;g.fill();
- g.beginPath();g.arc(32,32,13.7,0,Math.PI*2);g.lineWidth=1;g.strokeStyle='rgba(220,229,240,.52)';g.stroke();
- g.beginPath();g.ellipse(27.5,26.5,3.1,1.25,-.65,0,Math.PI*2);g.fillStyle='rgba(255,255,255,.72)';g.fill();
+ g.beginPath();g.arc(32,32,13.7,0,Math.PI*2);g.fillStyle=col;g.fill();
  ledSpriteCache={key,canvas:s};return s;
 }
 function getLedSprite(radius,color,glow){
- const key=color+':'+Math.round(radius*10)+':'+Math.round(glow*20);
+ const key='flat:'+color+':'+Math.round(radius*10)+':'+Math.round(glow*20);
  if(ledSpriteCache.key===key&&ledSpriteCache.canvas)return ledSpriteCache.canvas;
  const s=document.createElement('canvas');s.width=s.height=64;
  const g=s.getContext('2d'),rgb=hexRgb(color),col='rgb('+rgb.join(',')+')';
- let halo=g.createRadialGradient(32,32,7,32,32,22);
- halo.addColorStop(0,'rgba('+rgb.join(',')+','+(.112+.126*glow)+')');
- halo.addColorStop(.55,'rgba('+rgb.join(',')+','+(.042+.056*glow)+')');
+ const halo=g.createRadialGradient(32,32,12,32,32,24);
+ halo.addColorStop(0,'rgba('+rgb.join(',')+','+(.12+.12*glow)+')');
  halo.addColorStop(1,'rgba('+rgb.join(',')+',0)');
  g.fillStyle=halo;g.fillRect(0,0,64,64);
- g.beginPath();g.arc(32,32,18.5,0,Math.PI*2);
- g.fillStyle='#17191d';g.fill();
- g.lineWidth=1.4;g.strokeStyle='rgba(190,198,210,.42)';g.stroke();
- let lens=g.createRadialGradient(26,25,1,32,33,16);
- lens.addColorStop(0,'#ffffff');
- lens.addColorStop(.16,col);
- lens.addColorStop(.58,col);
- lens.addColorStop(.84,'rgba('+rgb.join(',')+',.82)');
- lens.addColorStop(1,'#24272d');
- g.beginPath();g.arc(32,32,16.4,0,Math.PI*2);g.fillStyle=lens;g.fill();
- g.beginPath();g.arc(27,26,3.2,0,Math.PI*2);g.fillStyle='rgba(255,255,255,.88)';g.fill();
- g.beginPath();g.ellipse(37,38,4.3,1.7,-.65,0,Math.PI*2);g.fillStyle='rgba(255,255,255,.25)';g.fill();
+ g.beginPath();g.arc(32,32,18.5,0,Math.PI*2);g.fillStyle='#17191d';g.fill();
+ g.lineWidth=1.2;g.strokeStyle='#30343b';g.stroke();
+ // Flat diffuser: no white hotspot, gloss, gradient or specular streak.
+ g.beginPath();g.arc(32,32,16.4,0,Math.PI*2);g.fillStyle=col;g.fill();
  ledSpriteCache={key,canvas:s};return s;
 }
 function draw(now=performance.now()){
@@ -620,19 +601,12 @@ function draw(now=performance.now()){
    level=pwmLevels[ledIndex]+(target-pwmLevels[ledIndex])*pwmBlend;
    pwmLevels[ledIndex]=level;
   }
-  const active=engine==='810'?level>.012:level>.14;
+  const active=level>.14;
   const r=radius;
-  // Socket and inactive lens are cached in socketLayer; only active LEDs are painted per frame.
+  // Every illuminated LED uses the same selected color and the same output brightness.
+  // No per-LED alpha variation, random flicker, white highlights or glossy hotspots.
   if(active){
-   let flicker=1;
-   // Keep LEDs continuously lit during normal playback and scrolling.
-   // Only allow a controlled brightness disturbance during an actual glitch burst.
-   if(glitchMode&&glitchBurst){
-    const noise=ledNoise(col,row,glitchTick);
-    if(glitchType===1&&noise>.985)flicker=.58;
-    else if(glitchType===2&&noise>.975)flicker=.76;
-   }
-   const a=Math.min(1,brightness*pulse*level*flicker);
+   const a=Math.min(1,brightness*pulse);
    const sprite=engine==='810'?getCncLedSprite(r,color,glow):getLedSprite(r,color,glow);
    const ledSize=r*2.98*.798*.70;
    ctx.globalAlpha=a;
