@@ -135,9 +135,9 @@ main{margin-left:160px;width:calc(100% - 160px);max-width:none;padding:22px 30px
 .av-toolbar{height:39px;background:#191919;border:1px solid #343434;padding:4px 6px;gap:3px}
 .av-tool{min-width:29px;height:28px;border-radius:0;color:#ccc}
 .av-tool:hover,.av-tool.active{background:#303030;border-color:#555;color:#fff}
-.av-stage{min-height:370px;padding:28px;background:#000!important;border:0!important;border-radius:0;background-image:none!important;box-shadow:none!important}
+.av-stage{min-height:370px;padding:28px;background:#161616;border:1px solid #303030;border-radius:0; background-image:repeating-linear-gradient(135deg,#161616 0 2px,#191919 2px 4px)}
 .av-stage:before{content:"";display:none}
-.av-screen{width:min(100%,850px);padding:0;background:#000!important;border:0!important;box-shadow:none!important;transform:none}
+.av-screen{width:min(100%,850px);padding:0;background:#000;border:1px solid #444;box-shadow:none;transform:none}
 #ledCanvas{background:#000}
 .av-stage-foot{bottom:8px;color:#888}
 .av-side{background:#151515;border:1px solid #353535;border-radius:0}
@@ -286,7 +286,7 @@ body.menu-visible main{filter:brightness(.65);pointer-events:none}
   </div></details>
   <details class="av-accordion" open><summary>Text Effects</summary><div class="av-accordion-body">
    <div class="av-toggle-row"><span>Enable text effects</span><input class="av-switch" type="checkbox" id="avTextToggle" checked></div>
-      <div class="field"><label for="avFont">Font</label><select id="avFont"><option value="Repgam Italic">ROG Repgam Italic</option><option value="Repgam Italic Pixel" selected>ROG Repgam Italic · SCAR Pixel</option></select></div>
+      <div class="field"><label for="avFont">Font</label><select id="avFont"><option value="Repgam Italic" selected>ROG Repgam Italic</option><option value="Repgam Italic Pixel">ROG Repgam Italic · SCAR Pixel</option></select></div>
    <div class="field"><label for="avFontSize">Font size <output id="avFontSizeOut">76</output></label><input id="avFontSize" type="range" min="32" max="260" value="180"></div>
    <div class="field"><label for="speed">Scroll speed <output id="speedOut">5</output></label><input id="speed" type="range" min="1" max="10" value="5"></div>
   </div></details>
@@ -320,7 +320,7 @@ let zoom=100, rotated=false, frames=[], currentFrame=0, frameTimer=null, recorde
 const canvas=$('ledCanvas'),ctx=canvas.getContext('2d',{alpha:false});
 const mask=document.createElement('canvas');mask.width=canvas.width;mask.height=canvas.height;
 const mctx=mask.getContext('2d',{willReadFrequently:true});
-const defaults={message:'WALL STUDIO',effect:'scroll',brightness:85,glow:70,size:5,speed:5,fontSize:240,font:'Repgam Italic Pixel',ledEngine:'current',ledPattern:'rog-stagger',textEnabled:true,ledPower:true,loop:true,duration:2};
+const defaults={message:'WALL STUDIO',effect:'scroll',brightness:85,glow:70,size:5,speed:5,fontSize:240,font:'scar-pixel',ledEngine:'current',ledPattern:'rog-stagger',textEnabled:true,ledPower:true,loop:true,duration:2};
 function setMenu(open){zone.classList.toggle('open',open);zone.classList.remove('hover-open');}
 function syncMenu(){document.body.classList.toggle('menu-visible',zone.classList.contains('open')||zone.classList.contains('hover-open'));}
 const hoverEdge=64;
@@ -369,7 +369,7 @@ function updateOutputs(){
 }
 function applyState(st){
  $('message').value=st.message;$('effect').value=st.effect;$('brightness').value=st.brightness;$('glow').value=st.glow;
- $('size').value=st.size;$('speed').value=st.speed;$('avFontSize').value=st.fontSize;$('avFont').value=st.font==='Repgam Italic'?'Repgam Italic':'Repgam Italic Pixel';$('avLedEngine').value=st.ledEngine||'current';$('avLedPattern').value=st.ledPattern||'rog-stagger';$('avTextToggle').checked=st.textEnabled!==false;$('avPreviewToggle').checked=st.ledPower!==false;$('avLoopToggle').checked=st.loop!==false;
+ $('size').value=st.size;$('speed').value=st.speed;$('avFontSize').value=st.fontSize;$('avFont').value=st.font==='Repgam Italic Pixel'?'Repgam Italic Pixel':'Repgam Italic';$('avLedEngine').value=st.ledEngine||'current';$('avLedPattern').value=st.ledPattern||'rog-stagger';$('avTextToggle').checked=st.textEnabled!==false;$('avPreviewToggle').checked=st.ledPower!==false;$('avLoopToggle').checked=st.loop!==false;
  $('avDuration').value=st.duration;color=st.color;imageSource=st.imageSource||null;
  document.querySelectorAll('.swatch').forEach(b=>b.classList.toggle('selected',b.dataset.color===color));
  updateOutputs();start=performance.now();draw();
@@ -537,10 +537,8 @@ function draw(now=performance.now()){
   }
   if(pixelFont){
    // Pixel variant is sampled from the actual Repgam Italic glyphs, not a substitute typeface.
-   // Deliberately quantize Repgam Italic to 3x3 LED-cell blocks for the SCAR-style pixel glyph.
-   const pixelCols=Math.max(1,Math.ceil(cols/3)),pixelRows=Math.max(1,Math.ceil(rows/3));
-   const low=document.createElement('canvas');low.width=pixelCols;low.height=pixelRows;
-   const lowCtx=low.getContext('2d');lowCtx.imageSmoothingEnabled=true;lowCtx.clearRect(0,0,pixelCols,pixelRows);lowCtx.drawImage(mask,0,0,pixelCols,pixelRows);
+   const low=document.createElement('canvas');low.width=cols;low.height=rows;
+   const lowCtx=low.getContext('2d');lowCtx.imageSmoothingEnabled=true;lowCtx.clearRect(0,0,cols,rows);lowCtx.drawImage(mask,0,0,cols,rows);
    mctx.clearRect(0,0,w,h);mctx.imageSmoothingEnabled=false;mctx.drawImage(low,0,0,w,h);mctx.imageSmoothingEnabled=true;
   }
  }
