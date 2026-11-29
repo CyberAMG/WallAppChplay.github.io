@@ -547,15 +547,8 @@ function draw(now=performance.now()){
   ctx.fillStyle='#000000';ctx.fillRect(0,0,w,h);
   raf=requestAnimationFrame(draw);return;
  }
- if(engine==='810'){
-  // Uniform dark LED mounting points only; no decorative CNC rings or bright arcs.
-  ctx.save();
-  for(let row=0;row<rows;row++)for(let col=0;col<cols;col++){
-   const hx=left+(col+(stagger&&row%2?.5:0))*sx,hy=top+row*sy;
-   ctx.beginPath();ctx.arc(hx,hy,pitch*.34,0,Math.PI*2);ctx.fillStyle='#090a0c';ctx.fill();
-  }
-  ctx.restore();
- }
+ // Background remains one perfectly uniform black layer in every LED mode.
+
  for(let row=0;row<rows;row++)for(let col=0;col<cols;col++){
   const x=left+(col+(stagger&&row%2?.5:0))*sx,y=top+row*sy;
   let sampleY=y;
