@@ -310,7 +310,7 @@ body.menu-visible main{filter:brightness(.65);pointer-events:none}
   </div></details>
   <details class="av-accordion" open><summary>LED & Animation Settings</summary><div class="av-accordion-body">
    <div class="field"><label for="avLedEngine">LED engine</label><select id="avLedEngine"><option value="current" selected>Current Matrix · 23,000 LEDs</option><option value="810">810 LED Hardware Simulation · 30 × 27</option></select></div>
-   <div class="field"><label for="avLedPattern">LED arrangement</label><select id="avLedPattern"><option value="rog-stagger" selected>ROG SCAR · Staggered</option><option value="rog-alternate">ROG SCAR · Alternating</option><option value="grid">Straight grid</option></select></div>
+   <div class="field"><label for="avLedPattern">LED arrangement</label><select id="avLedPattern"><option value="rog-stagger">ROG SCAR · Staggered</option><option value="rog-alternate">ROG SCAR · Alternating</option><option value="grid" selected>Straight grid · Uniform spacing</option></select></div>
    <div class="field"><label>LED color</label><div class="color-row"><button class="swatch selected" data-color="#f4f4f4" style="background:#f4f4f4"></button><button class="swatch" data-color="#ff343d" style="background:#ff343d"></button><button class="swatch" data-color="#00b8ff" style="background:#00b8ff"></button><button class="swatch" data-color="#a66bff" style="background:#a66bff"></button><button class="swatch" data-color="#00e59b" style="background:#00e59b"></button></div></div>
    <div class="field"><label for="brightness">Brightness <output id="brightnessOut">85%</output></label><input id="brightness" type="range" min="10" max="100" value="85"></div>
    <div class="field"><label for="glow">LED glow <output id="glowOut">70%</output></label><input id="glow" type="range" min="0" max="100" value="70"></div>
@@ -451,7 +451,7 @@ function draw(now=performance.now()){
  const w=canvas.width,h=canvas.height,t=(now-start)/1000;
  const effect=$('effect').value,scrollMode=effect==='scroll'||effect==='scroll-glitch',glitchMode=effect==='glitch'||effect==='scroll-glitch',brightness=+$('brightness').value/100,glow=+$('glow').value/100,dot=+$('size').value;
  const glitchRate=1.25/1.15,glitchCycle=Math.floor(t/glitchRate),glitchLocal=(t/glitchRate)%1,glitchSeed=ledNoise(glitchCycle,19,7),glitchRoll=ledNoise(glitchCycle,37,11),glitchPower=(glitchRoll>.8965?2.45*1.3:glitchRoll>.76?1.55:1)*1.08,glitchQuick=glitchRoll>.83&&glitchRoll<=.91,glitchStart=.07+ledNoise(glitchCycle,23,9)*.36,glitchLength=(glitchQuick?.035+ledNoise(glitchCycle,39,5)*.045:(.12+ledNoise(glitchCycle,29,5)*.15)*(glitchPower>2?1.12:1))*.9,glitchBurst=glitchMode&&glitchSeed>.10&&glitchLocal>glitchStart&&glitchLocal<glitchStart+glitchLength,glitchType=Math.floor(ledNoise(glitchCycle,31,4)*4),glitchTick=Math.floor(t*8),glitchBeat=glitchCycle;
- const cols=engine==='810'?30:230,rows=engine==='810'?27:100,left=8,right=w-8,top=8,bottom=h-8,pattern=$('avLedPattern').value,stagger=pattern!=='grid';
+ const cols=engine==='810'?30:230,rows=engine==='810'?27:100,left=8,right=w-8,top=8,bottom=h-8,pattern=$('avLedPattern').value,stagger=pattern==='rog-stagger';
  if(engine==='810'&&pwmLevels.length!==810)pwmLevels=new Float32Array(810);
  const pwmDt=pwmTime?Math.min(.05,(now-pwmTime)/1000):.016;pwmTime=now;
  const pwmBlend=1-Math.exp(-pwmDt/.045);
