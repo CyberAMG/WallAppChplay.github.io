@@ -7,7 +7,7 @@
 <title>MatrixStudio</title>
 <style>
 @import url('https://fonts.cdnfonts.com/css/rog-lyonstype');
-@import url('https://fonts.googleapis.com/css2?family=Oxanium:wght@400;500;600;700;800&family=Chakra+Petch:wght@400;500;600;700&family=Orbitron:wght@500;600;700;800&family=Rajdhani:wght@500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Michroma&family=Oxanium:wght@400;500;600;700;800&family=Chakra+Petch:wght@400;500;600;700&family=Orbitron:wght@500;600;700;800&family=Rajdhani:wght@500;600;700&display=swap');
 :root{color-scheme:dark;--bg:#08090c;--panel:#111319;--panel2:#171a22;--line:#252a35;--muted:#858b99;--white:#f4f6fb;--accent:#ff343d;--sidebar:270px}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
@@ -483,7 +483,7 @@ function draw(now=performance.now()){
   mctx.drawImage(imageSource,ix,(h-ih)/2,iw,ih);
  }else if($('avTextToggle').checked){
   const family=$('avFont').value;
-  const fontName=family==='scar-pixel'?'Oxanium':(family==='Repgam'||family==='Repgam Italic'?'Repgam':family);
+  const fontName=family==='scar-pixel'?'Michroma':(family==='Repgam'||family==='Repgam Italic'?'Repgam':family);
   const fontWeight=family==='scar-pixel'||family==='Repgam'||family==='Repgam Italic'?'400':(family==='Oxanium'||family==='Orbitron'?'700':'600');
   const fontStyle=family==='Repgam Italic'?'italic ':'';
   let fitted=fontSize;
