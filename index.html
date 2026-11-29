@@ -427,19 +427,26 @@ function draw(now=performance.now()){
   let fitted=fontSize;
   const maxW=w*.995,maxH=h*.985;
   const setFont=()=>{mctx.font=(family==='Repgam Italic'?'italic 400 ':'400 ')+fitted+'px "Repgam", "Rajdhani",sans-serif';};
-  setFont();
   // Only an explicit Enter creates another line; never auto-wrap a single line.
   const safeLines=text.replace(/\r/g,'').split('\n').map(line=>line||' ');
   let lineHeight=fitted*1.08;
   const widest=()=>Math.max(1,...safeLines.map(item=>mctx.measureText(item).width));
-  // Size a one-line marquee from the real glyph height, not the font-size estimate.
-  const glyph=mctx.measureText(safeLines[0]);
-  const glyphHeight=Math.max(1,(glyph.actualBoundingBoxAscent||fontSize*.72)+(glyph.actualBoundingBoxDescent||fontSize*.18));
-  const heightScale=(maxH/glyphHeight)*(fontSize/260);
-  const fitScale=safeLines.length===1
-   ?(scrollMode?heightScale:Math.min(maxW/widest()*(fontSize/260),heightScale))
-   :Math.min(1,maxW/widest(),maxH/(safeLines.length*lineHeight));
-  if(Math.abs(fitScale-1)>.001){fitted*=fitScale;setFont();lineHeight=fitted*1.08;}
+  if(safeLines.length===1){
+   // Measure at a fixed reference size so the slider cannot cancel itself out.
+   mctx.font=(family==='Repgam Italic'?'italic 400 ':'400 ')+'100px "Repgam", "Rajdhani",sans-serif';
+   const reference=mctx.measureText(safeLines[0]);
+   const glyphPerPx=Math.max(1,(reference.actualBoundingBoxAscent||72)+(reference.actualBoundingBoxDescent||18))/100;
+   const widthPerPx=Math.max(1,reference.width)/100;
+   const sizeByHeight=(maxH/glyphPerPx)*(fontSize/260);
+   const sizeByWidth=maxW/widthPerPx;
+   fitted=scrollMode?sizeByHeight:Math.min(sizeByHeight,sizeByWidth);
+   setFont();
+   lineHeight=fitted*1.08;
+  }else{
+   setFont();
+   const fitScale=Math.min(1,maxW/widest(),maxH/(safeLines.length*lineHeight));
+   if(fitScale<1){fitted*=fitScale;setFont();lineHeight=fitted*1.08;}
+  }
   const totalH=lineHeight*safeLines.length;
   const baseY=(h-totalH)/2+lineHeight/2;
   const scrollWidth=Math.max(1,...safeLines.map(item=>mctx.measureText(item).width));
