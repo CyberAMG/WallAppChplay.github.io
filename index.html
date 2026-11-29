@@ -286,7 +286,7 @@ body.menu-visible main{filter:brightness(.65);pointer-events:none}
   </div></details>
   <details class="av-accordion" open><summary>Text Effects</summary><div class="av-accordion-body">
    <div class="av-toggle-row"><span>Enable text effects</span><input class="av-switch" type="checkbox" id="avTextToggle" checked></div>
-      <div class="field"><label for="avFont">Font</label><select id="avFont"><option value="Repgam" selected>ROG Repgam · Keyboard</option><option value="Repgam Italic">ROG Repgam · Italic</option><option value="Oxanium">ROG Tech · Oxanium</option><option value="Chakra Petch">ROG Modern · Chakra Petch</option><option value="Orbitron">ROG Sci-Fi · Orbitron</option><option value="Rajdhani">ROG Compact · Rajdhani</option></select></div>
+      <div class="field"><label for="avFont">Font</label><select id="avFont"><option value="scar-pixel" selected>ROG SCAR · Angular Pixel</option><option value="Repgam">ROG Repgam · Keyboard</option><option value="Repgam Italic">ROG Repgam · Italic</option><option value="Oxanium">ROG Tech · Oxanium</option><option value="Chakra Petch">ROG Modern · Chakra Petch</option><option value="Orbitron">ROG Sci-Fi · Orbitron</option><option value="Rajdhani">ROG Compact · Rajdhani</option></select></div>
    <div class="field"><label for="avFontSize">Font size <output id="avFontSizeOut">76</output></label><input id="avFontSize" type="range" min="32" max="260" value="180"></div>
    <div class="field"><label for="speed">Scroll speed <output id="speedOut">5</output></label><input id="speed" type="range" min="1" max="10" value="5"></div>
   </div></details>
@@ -320,7 +320,7 @@ let zoom=100, rotated=false, frames=[], currentFrame=0, frameTimer=null, recorde
 const canvas=$('ledCanvas'),ctx=canvas.getContext('2d',{alpha:false});
 const mask=document.createElement('canvas');mask.width=canvas.width;mask.height=canvas.height;
 const mctx=mask.getContext('2d',{willReadFrequently:true});
-const defaults={message:'WALL STUDIO',effect:'scroll',brightness:85,glow:70,size:5,speed:5,fontSize:240,font:'Repgam',ledEngine:'current',ledPattern:'rog-stagger',textEnabled:true,ledPower:true,loop:true,duration:2};
+const defaults={message:'WALL STUDIO',effect:'scroll',brightness:85,glow:70,size:5,speed:5,fontSize:240,font:'scar-pixel',ledEngine:'current',ledPattern:'rog-stagger',textEnabled:true,ledPower:true,loop:true,duration:2};
 function setMenu(open){zone.classList.toggle('open',open);zone.classList.remove('hover-open');}
 function syncMenu(){document.body.classList.toggle('menu-visible',zone.classList.contains('open')||zone.classList.contains('hover-open'));}
 const hoverEdge=64;
@@ -369,7 +369,7 @@ function updateOutputs(){
 }
 function applyState(st){
  $('message').value=st.message;$('effect').value=st.effect;$('brightness').value=st.brightness;$('glow').value=st.glow;
- $('size').value=st.size;$('speed').value=st.speed;$('avFontSize').value=st.fontSize;$('avFont').value=st.font||'Repgam';$('avLedEngine').value=st.ledEngine||'current';$('avLedPattern').value=st.ledPattern||'rog-stagger';$('avTextToggle').checked=st.textEnabled!==false;$('avPreviewToggle').checked=st.ledPower!==false;$('avLoopToggle').checked=st.loop!==false;
+ $('size').value=st.size;$('speed').value=st.speed;$('avFontSize').value=st.fontSize;$('avFont').value=st.font||'scar-pixel';$('avLedEngine').value=st.ledEngine||'current';$('avLedPattern').value=st.ledPattern||'rog-stagger';$('avTextToggle').checked=st.textEnabled!==false;$('avPreviewToggle').checked=st.ledPower!==false;$('avLoopToggle').checked=st.loop!==false;
  $('avDuration').value=st.duration;color=st.color;imageSource=st.imageSource||null;
  document.querySelectorAll('.swatch').forEach(b=>b.classList.toggle('selected',b.dataset.color===color));
  updateOutputs();start=performance.now();draw();
@@ -483,8 +483,8 @@ function draw(now=performance.now()){
   mctx.drawImage(imageSource,ix,(h-ih)/2,iw,ih);
  }else if($('avTextToggle').checked){
   const family=$('avFont').value;
-  const fontName=family==='Repgam'||family==='Repgam Italic'?'Repgam':family;
-  const fontWeight=family==='Repgam'||family==='Repgam Italic'?'400':(family==='Oxanium'||family==='Orbitron'?'700':'600');
+  const fontName=family==='scar-pixel'?'Oxanium':(family==='Repgam'||family==='Repgam Italic'?'Repgam':family);
+  const fontWeight=family==='scar-pixel'||family==='Oxanium'||family==='Orbitron'?'700':(family==='Repgam'||family==='Repgam Italic'?'400':'600');
   const fontStyle=family==='Repgam Italic'?'italic ':'';
   let fitted=fontSize;
   const maxW=w*.995,maxH=h*.985;
@@ -527,6 +527,13 @@ function draw(now=performance.now()){
     mctx.strokeText(safeLines[i],x,baseY+i*lineHeight,maxW);
     mctx.fillText(safeLines[i],x,baseY+i*lineHeight,maxW);
    }
+  }
+  if(family==='scar-pixel'){
+   // ROG SCAR-style angular pixel pass: quantize glyph edges before sampling the LED matrix.
+   const pixelStep=Math.max(2,Math.round(pitch*.62));
+   const low=document.createElement('canvas');low.width=Math.max(1,Math.ceil(w/pixelStep));low.height=Math.max(1,Math.ceil(h/pixelStep));
+   const lowCtx=low.getContext('2d');lowCtx.imageSmoothingEnabled=false;lowCtx.drawImage(mask,0,0,low.width,low.height);
+   mctx.clearRect(0,0,w,h);mctx.imageSmoothingEnabled=false;mctx.drawImage(low,0,0,w,h);mctx.imageSmoothingEnabled=true;
   }
  }
  // Glitch details are drawn into the LED source mask, so every fragment becomes lit LED dots.
