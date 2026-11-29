@@ -136,6 +136,24 @@ main{margin-left:160px;width:calc(100% - 160px);max-width:none;padding:22px 30px
 .av-tool{min-width:29px;height:28px;border-radius:0;color:#ccc}
 .av-tool:hover,.av-tool.active{background:#303030;border-color:#555;color:#fff}
 .av-stage{min-height:370px;padding:28px;background:#000;border:0;border-radius:0;background-image:none;box-shadow:none}
+/* One seamless black surface: no nested shades, overlays, borders or transparency. */
+.av-stage,.av-screen,#ledCanvas{
+ background:#000000!important;
+ background-color:#000000!important;
+ background-image:none!important;
+ border:0!important;
+ outline:0!important;
+ box-shadow:none!important;
+ filter:none!important;
+ opacity:1!important;
+}
+.av-stage:before,.av-stage:after,.av-screen:before,.av-screen:after{
+ content:none!important;display:none!important;background:none!important;
+}
+.av-stage{padding:28px!important;border-radius:0!important;overflow:hidden!important}
+.av-screen{padding:0!important;border-radius:0!important;transform:none!important}
+#ledCanvas{display:block!important;border-radius:0!important}
+
 .av-stage:before,.av-stage:after{content:none!important;display:none!important}
 .av-screen{width:min(100%,850px);padding:0;background:#000;border:0;box-shadow:none;transform:none}
 #ledCanvas{background:#000;border:0;border-radius:0;box-shadow:none}
