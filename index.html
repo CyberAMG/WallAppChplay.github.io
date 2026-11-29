@@ -610,10 +610,14 @@ function draw(now=performance.now()){
   // No per-LED alpha variation, random flicker, white highlights or glossy hotspots.
   if(active){
    const a=Math.min(1,brightness*pulse);
-   const sprite=engine==='810'?getCncLedSprite(r,color,glow):getLedSprite(r,color,glow);
-   const ledSize=r*2.98*.798*.70;
+   // Draw each LED as a native vector circle on the main canvas.
+   // This avoids tiny raster sprites becoming slightly oval or polygonal when scaled.
+   const ledRadius=r*2.98*.798*.70*(17/64);
    ctx.globalAlpha=a;
-   ctx.drawImage(sprite,x-ledSize/2,y-ledSize/2,ledSize,ledSize);
+   ctx.beginPath();
+   ctx.arc(x,y,ledRadius,0,Math.PI*2);
+   ctx.fillStyle=color;
+   ctx.fill();
    ctx.globalAlpha=1;
   }
 
