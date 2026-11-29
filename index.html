@@ -457,7 +457,15 @@ function draw(now=performance.now()){
  const pwmBlend=1-Math.exp(-pwmDt/.045);
  const sx=(right-left)/(cols-1+(stagger?.5:0)),sy=(bottom-top)/(rows-1),pitch=Math.min(sx,sy);
  const radius=pitch*(.265+dot*.043);
- ctx.globalAlpha=1;ctx.fillStyle='#000';ctx.fillRect(0,0,w,h);
+ // Reset the visible canvas drawing state every frame so no prior transform,
+ // clipping, filter or blend mode can distort or cover the LED circles.
+ ctx.setTransform(1,0,0,1,0,0);
+ ctx.globalAlpha=1;
+ ctx.globalCompositeOperation='source-over';
+ ctx.filter='none';
+ ctx.beginPath();
+ ctx.fillStyle='#000000';
+ ctx.fillRect(0,0,w,h);
  mctx.clearRect(0,0,w,h);
  const text=($('message').value||' ').toUpperCase(),fontSize=+$('avFontSize').value;
  mctx.font=($('avFont').value==='Repgam Italic'?'italic 400 ':'400 ')+fontSize+'px "Repgam", "Rajdhani",sans-serif';mctx.textAlign='center';mctx.textBaseline='middle';mctx.fillStyle='#fff';
@@ -610,12 +618,12 @@ function draw(now=performance.now()){
   // No per-LED alpha variation, random flicker, white highlights or glossy hotspots.
   if(active){
    const a=Math.min(1,brightness*pulse);
-   // Draw each LED as a native vector circle on the main canvas.
-   // This avoids tiny raster sprites becoming slightly oval or polygonal when scaled.
-   const ledRadius=r*2.98*.798*.70*(17/64);
+   // One true circular LED per grid cell. Use one radius on both axes.
+   // Diameter stays proportional to the grid pitch; no sprite scaling involved.
+   const ledRadius=pitch*(.265+dot*.043)*.55625;
    ctx.globalAlpha=a;
    ctx.beginPath();
-   ctx.arc(x,y,ledRadius,0,Math.PI*2);
+   ctx.ellipse(x,y,ledRadius,ledRadius,0,0,Math.PI*2);
    ctx.fillStyle=color;
    ctx.fill();
    ctx.globalAlpha=1;
