@@ -187,6 +187,20 @@ body.menu-visible main{filter:brightness(.65);pointer-events:none}
 @media(max-width:650px){:root{--sidebar:260px}#closeMenu{display:block!important}main{margin-left:0!important;width:100%!important;padding:90px 17px 60px!important}}
 @media(min-width:651px){main{margin-left:0!important;width:100%!important}}
 
+
+/* Wider LED panel: use the available horizontal workspace instead of leaving side gutters. */
+@media(min-width:1100px){
+ #custom{margin:0 -24px;padding-left:0;padding-right:0}
+ .av-workspace{grid-template-columns:minmax(0,1fr) 272px;gap:12px}
+ .av-stage{width:100%;min-width:0;padding:18px 14px;min-height:0}
+ .av-screen{width:100%;max-width:none;padding:0}
+ #ledCanvas{width:100%;height:auto;aspect-ratio:16/7}
+}
+@media(min-width:1500px){
+ .av-workspace{grid-template-columns:minmax(0,1fr) 290px;gap:14px}
+ .av-stage{padding-left:18px;padding-right:18px}
+}
+
 </style>
 </head>
 <body>
