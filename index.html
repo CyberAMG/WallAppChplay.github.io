@@ -7,7 +7,7 @@
 <title>MatrixStudio</title>
 <style>
 @import url('https://fonts.cdnfonts.com/css/rog-lyonstype');
-@import url('https://fonts.googleapis.com/css2?family=Oxanium:wght@400;500;600;700;800&family=Chakra+Petch:wght@400;500;600;700&family=Orbitron:wght@500;600;700;800&family=Rajdhani:wght@500;600;700&display=swap');
+
 :root{color-scheme:dark;--bg:#08090c;--panel:#111319;--panel2:#171a22;--line:#252a35;--muted:#858b99;--white:#f4f6fb;--accent:#ff343d;--sidebar:270px}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
@@ -286,7 +286,7 @@ body.menu-visible main{filter:brightness(.65);pointer-events:none}
   </div></details>
   <details class="av-accordion" open><summary>Text Effects</summary><div class="av-accordion-body">
    <div class="av-toggle-row"><span>Enable text effects</span><input class="av-switch" type="checkbox" id="avTextToggle" checked></div>
-      <div class="field"><label for="avFont">Font</label><select id="avFont"><option value="scar-pixel" selected>ROG SCAR · Angular Pixel</option><option value="Repgam">ROG Repgam · Keyboard</option><option value="Repgam Italic">ROG Repgam · Italic</option><option value="Oxanium">ROG Tech · Oxanium</option><option value="Chakra Petch">ROG Modern · Chakra Petch</option><option value="Orbitron">ROG Sci-Fi · Orbitron</option><option value="Rajdhani">ROG Compact · Rajdhani</option></select></div>
+      <div class="field"><label for="avFont">Font</label><select id="avFont"><option value="Repgam Italic" selected>ROG Repgam Italic</option><option value="Repgam Italic Pixel">ROG Repgam Italic · SCAR Pixel</option></select></div>
    <div class="field"><label for="avFontSize">Font size <output id="avFontSizeOut">76</output></label><input id="avFontSize" type="range" min="32" max="260" value="180"></div>
    <div class="field"><label for="speed">Scroll speed <output id="speedOut">5</output></label><input id="speed" type="range" min="1" max="10" value="5"></div>
   </div></details>
@@ -369,7 +369,7 @@ function updateOutputs(){
 }
 function applyState(st){
  $('message').value=st.message;$('effect').value=st.effect;$('brightness').value=st.brightness;$('glow').value=st.glow;
- $('size').value=st.size;$('speed').value=st.speed;$('avFontSize').value=st.fontSize;$('avFont').value=st.font||'scar-pixel';$('avLedEngine').value=st.ledEngine||'current';$('avLedPattern').value=st.ledPattern||'rog-stagger';$('avTextToggle').checked=st.textEnabled!==false;$('avPreviewToggle').checked=st.ledPower!==false;$('avLoopToggle').checked=st.loop!==false;
+ $('size').value=st.size;$('speed').value=st.speed;$('avFontSize').value=st.fontSize;$('avFont').value=st.font==='Repgam Italic Pixel'?'Repgam Italic Pixel':'Repgam Italic';$('avLedEngine').value=st.ledEngine||'current';$('avLedPattern').value=st.ledPattern||'rog-stagger';$('avTextToggle').checked=st.textEnabled!==false;$('avPreviewToggle').checked=st.ledPower!==false;$('avLoopToggle').checked=st.loop!==false;
  $('avDuration').value=st.duration;color=st.color;imageSource=st.imageSource||null;
  document.querySelectorAll('.swatch').forEach(b=>b.classList.toggle('selected',b.dataset.color===color));
  updateOutputs();start=performance.now();draw();
@@ -408,9 +408,9 @@ function getCncLedSprite(radius,color,glow){
  if(ledSpriteCache.key===key&&ledSpriteCache.canvas)return ledSpriteCache.canvas;
  const s=document.createElement('canvas');s.width=s.height=64;
  const g=s.getContext('2d'),rgb=hexRgb(color),col='rgb('+rgb.join(',')+')';
- let halo=g.createRadialGradient(32,32,7,32,32,31);
- halo.addColorStop(0,'rgba('+rgb.join(',')+','+(.18+.2*glow)+')');
- halo.addColorStop(.48,'rgba('+rgb.join(',')+','+(.08+.1*glow)+')');
+ let halo=g.createRadialGradient(32,32,7,32,32,22);
+ halo.addColorStop(0,'rgba('+rgb.join(',')+','+(.126+.14*glow)+')');
+ halo.addColorStop(.48,'rgba('+rgb.join(',')+','+(.056+.07*glow)+')');
  halo.addColorStop(1,'rgba('+rgb.join(',')+',0)');
  g.fillStyle=halo;g.fillRect(0,0,64,64);
  // CNC-cut aluminum lip and layered chamfer.
@@ -435,9 +435,9 @@ function getLedSprite(radius,color,glow){
  if(ledSpriteCache.key===key&&ledSpriteCache.canvas)return ledSpriteCache.canvas;
  const s=document.createElement('canvas');s.width=s.height=64;
  const g=s.getContext('2d'),rgb=hexRgb(color),col='rgb('+rgb.join(',')+')';
- let halo=g.createRadialGradient(32,32,7,32,32,31);
- halo.addColorStop(0,'rgba('+rgb.join(',')+','+(.16+.18*glow)+')');
- halo.addColorStop(.55,'rgba('+rgb.join(',')+','+(.06+.08*glow)+')');
+ let halo=g.createRadialGradient(32,32,7,32,32,22);
+ halo.addColorStop(0,'rgba('+rgb.join(',')+','+(.112+.126*glow)+')');
+ halo.addColorStop(.55,'rgba('+rgb.join(',')+','+(.042+.056*glow)+')');
  halo.addColorStop(1,'rgba('+rgb.join(',')+',0)');
  g.fillStyle=halo;g.fillRect(0,0,64,64);
  g.beginPath();g.arc(32,32,18.5,0,Math.PI*2);
@@ -463,8 +463,8 @@ function draw(now=performance.now()){
  if(!custom.classList.contains('active'))return;
  const w=canvas.width,h=canvas.height,t=(now-start)/1000;
  const effect=$('effect').value,scrollMode=effect==='scroll'||effect==='scroll-glitch',glitchMode=effect==='glitch'||effect==='scroll-glitch',brightness=+$('brightness').value/100,glow=+$('glow').value/100,dot=+$('size').value;
- const glitchCycle=Math.floor(t/1.25),glitchLocal=(t/1.25)%1,glitchSeed=ledNoise(glitchCycle,19,7),glitchRoll=ledNoise(glitchCycle,37,11),glitchPower=(glitchRoll>.91?2.45:glitchRoll>.76?1.55:1)*1.08,glitchQuick=glitchRoll>.83&&glitchRoll<=.91,glitchStart=.07+ledNoise(glitchCycle,23,9)*.36,glitchLength=glitchQuick?.035+ledNoise(glitchCycle,39,5)*.045:(.12+ledNoise(glitchCycle,29,5)*.15)*(glitchPower>2?1.12:1),glitchBurst=glitchMode&&glitchSeed>.10&&glitchLocal>glitchStart&&glitchLocal<glitchStart+glitchLength,glitchType=Math.floor(ledNoise(glitchCycle,31,4)*4),glitchTick=Math.floor(t*8),glitchBeat=glitchCycle;
- const cols=engine==='810'?30:210,rows=engine==='810'?27:91,left=8,right=w-8,top=8,bottom=h-8,pattern=$('avLedPattern').value,stagger=pattern!=='grid';
+ const glitchRate=1.25/1.15,glitchCycle=Math.floor(t/glitchRate),glitchLocal=(t/glitchRate)%1,glitchSeed=ledNoise(glitchCycle,19,7),glitchRoll=ledNoise(glitchCycle,37,11),glitchPower=(glitchRoll>.8965?2.45*1.3:glitchRoll>.76?1.55:1)*1.08,glitchQuick=glitchRoll>.83&&glitchRoll<=.91,glitchStart=.07+ledNoise(glitchCycle,23,9)*.36,glitchLength=(glitchQuick?.035+ledNoise(glitchCycle,39,5)*.045:(.12+ledNoise(glitchCycle,29,5)*.15)*(glitchPower>2?1.12:1))*.9,glitchBurst=glitchMode&&glitchSeed>.10&&glitchLocal>glitchStart&&glitchLocal<glitchStart+glitchLength,glitchType=Math.floor(ledNoise(glitchCycle,31,4)*4),glitchTick=Math.floor(t*8),glitchBeat=glitchCycle;
+ const cols=engine==='810'?30:230,rows=engine==='810'?27:100,left=8,right=w-8,top=8,bottom=h-8,pattern=$('avLedPattern').value,stagger=pattern!=='grid';
  if(engine==='810'&&pwmLevels.length!==810)pwmLevels=new Float32Array(810);
  const pwmDt=pwmTime?Math.min(.05,(now-pwmTime)/1000):.016;pwmTime=now;
  const pwmBlend=1-Math.exp(-pwmDt/.045);
@@ -483,9 +483,10 @@ function draw(now=performance.now()){
   mctx.drawImage(imageSource,ix,(h-ih)/2,iw,ih);
  }else if($('avTextToggle').checked){
   const family=$('avFont').value;
-  const fontName=family==='scar-pixel'?'Oxanium':(family==='Repgam'||family==='Repgam Italic'?'Repgam':family);
-  const fontWeight=family==='scar-pixel'||family==='Oxanium'||family==='Orbitron'?'700':(family==='Repgam'||family==='Repgam Italic'?'400':'600');
-  const fontStyle=family==='Repgam Italic'?'italic ':'';
+  const pixelFont=family==='Repgam Italic Pixel';
+  const fontName='Repgam';
+  const fontWeight='400';
+  const fontStyle='italic ';
   let fitted=fontSize;
   const maxW=w*.995,maxH=h*.985;
   const setFont=()=>{mctx.font=fontStyle+fontWeight+' '+fitted+'px "'+fontName+'",sans-serif';};
@@ -519,18 +520,24 @@ function draw(now=performance.now()){
   for(let copy=0;copy<copies;copy++)for(let i=0;i<safeLines.length;i++){
    let x=scrollMode?scrollOffset+copy*scrollDistance:w/2;
    if(glitchMode&&glitchBurst)x+=(ledNoise(glitchBeat,i,5)-.5)*30;
-   mctx.lineWidth=Math.max(1.1,fitted*.025);mctx.strokeStyle='#fff';
-   if(scrollMode){
-    mctx.strokeText(safeLines[i],x,baseY+i*lineHeight);
-    mctx.fillText(safeLines[i],x,baseY+i*lineHeight);
-   }else{
-    mctx.strokeText(safeLines[i],x,baseY+i*lineHeight,maxW);
-    mctx.fillText(safeLines[i],x,baseY+i*lineHeight,maxW);
-   }
+   const y=baseY+i*lineHeight;mctx.lineWidth=Math.max(1.1,fitted*.025);mctx.strokeStyle='#fff';
+   const strongGlyph=glitchMode&&glitchBurst&&ledNoise(glitchBeat,i+copy*97,701)<.20;
+   if(strongGlyph){
+    const line=safeLines[i],lineWidth=mctx.measureText(line).width;let cursor=x-lineWidth/2;
+    mctx.save();mctx.textAlign='left';
+    for(let ch=0;ch<line.length;ch++){
+     const glyph=line[ch],gw=mctx.measureText(glyph).width,hit=ledNoise(glitchBeat,ch+i*131+copy*977,709)<.20;
+     if(hit){mctx.save();mctx.translate(cursor+gw/2+(ledNoise(glitchBeat,ch,711)-.5)*fitted*.13,y+(ledNoise(glitchBeat,ch,713)-.5)*fitted*.16);mctx.scale(1.5,1);mctx.strokeText(glyph,-gw/2,0);mctx.fillText(glyph,-gw/2,0);mctx.restore();}
+     else{mctx.strokeText(glyph,cursor,y);mctx.fillText(glyph,cursor,y);}
+     cursor+=gw;
+    }
+    mctx.restore();
+   }else if(scrollMode){mctx.strokeText(safeLines[i],x,y);mctx.fillText(safeLines[i],x,y);}
+   else{mctx.strokeText(safeLines[i],x,y,maxW);mctx.fillText(safeLines[i],x,y,maxW);}
   }
-  if(family==='scar-pixel'){
-   // Clean SCAR-style pixel typography: square sampling without a soft outline.
-   const pixelStep=Math.max(2,Math.round(pitch*.62));
+  if(pixelFont){
+   // Pixel variant is sampled from the actual Repgam Italic glyphs, not a substitute typeface.
+   const pixelStep=Math.max(2,Math.round(pitch*.72));
    const low=document.createElement('canvas');low.width=Math.max(1,Math.ceil(w/pixelStep));low.height=Math.max(1,Math.ceil(h/pixelStep));
    const lowCtx=low.getContext('2d');lowCtx.imageSmoothingEnabled=false;lowCtx.drawImage(mask,0,0,low.width,low.height);
    mctx.clearRect(0,0,w,h);mctx.imageSmoothingEnabled=false;mctx.drawImage(low,0,0,w,h);mctx.imageSmoothingEnabled=true;
@@ -540,9 +547,9 @@ function draw(now=performance.now()){
  if(glitchMode&&glitchBurst){
   const seed=glitchCycle;
   const y1=top+sy*(4+Math.floor(ledNoise(seed,51,2)*(rows-8)));
-  const x1=left+ledNoise(seed,52,3)*(w*.62),len1=w*(.08+ledNoise(seed,53,4)*.24);
+  const x1=left+ledNoise(seed,52,3)*(w*.62),len1=w*(.08+ledNoise(seed,53,4)*.24),wideBand=ledNoise(seed,54,7)<.40,bandHeight=sy*(wideBand?2.35:1.15);
   mctx.save();mctx.fillStyle='#fff';mctx.globalAlpha=Math.min(1,.82+(glitchPower-1)*.12);
-  mctx.fillRect(x1,y1,Math.min(len1,right-x1),sy*1.15);
+  mctx.fillRect(x1,y1,Math.min(len1,right-x1),bandHeight);
   if(glitchType!==2){
    mctx.globalAlpha=.58;
    mctx.fillRect(Math.min(right-2,x1+8),y1+sy*1.35,Math.min(len1*.62,right-x1-8),sy*.8);
@@ -632,7 +639,7 @@ function draw(now=performance.now()){
    }
    const a=Math.min(1,brightness*pulse*level*flicker);
    const sprite=engine==='810'?getCncLedSprite(r,color,glow):getLedSprite(r,color,glow);
-   const ledSize=r*2.98*.798;
+   const ledSize=r*2.98*.798*.70;
    ctx.globalAlpha=a;
    ctx.drawImage(sprite,x-ledSize/2,y-ledSize/2,ledSize,ledSize);
    ctx.globalAlpha=1;
