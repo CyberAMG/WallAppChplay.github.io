@@ -201,6 +201,18 @@ body.menu-visible main{filter:brightness(.65);pointer-events:none}
  .av-stage{padding-left:18px;padding-right:18px}
 }
 
+
+/* Desktop editor: stretch the LED display across the full available workspace. */
+@media(min-width:801px){
+ main{padding-left:22px!important;padding-right:22px!important}
+ #custom{width:calc(100% + 44px)!important;max-width:none!important;margin-left:-22px!important;margin-right:-22px!important;padding-left:0!important;padding-right:0!important}
+ .av-workspace{display:grid!important;width:100%!important;grid-template-columns:minmax(0,1fr) 260px!important;gap:10px!important}
+ .av-left{width:100%!important;min-width:0!important}
+ .av-stage{width:100%!important;min-width:0!important;min-height:0!important;padding:8px!important}
+ .av-screen{display:block!important;width:100%!important;max-width:none!important;min-width:0!important;padding:0!important;margin:0!important}
+ #ledCanvas{display:block!important;width:100%!important;max-width:none!important;height:auto!important;aspect-ratio:16/7}
+}
+
 </style>
 </head>
 <body>
@@ -275,7 +287,7 @@ body.menu-visible main{filter:brightness(.65);pointer-events:none}
   <details class="av-accordion" open><summary>Text Effects</summary><div class="av-accordion-body">
    <div class="av-toggle-row"><span>Enable text effects</span><input class="av-switch" type="checkbox" id="avTextToggle" checked></div>
    <div class="field"><label for="avRows">Rows</label><select id="avRows"><option>1</option><option selected>2</option><option>3</option><option>5</option><option>6</option></select></div>
-   <div class="field"><label for="avFont">Font</label><select id="avFont"><option value="Oxanium" selected>ROG Tech · Oxanium</option><option value="Chakra Petch">ROG Modern · Chakra Petch</option><option value="Orbitron">ROG Sci-Fi · Orbitron</option><option value="Rajdhani">ROG Compact · Rajdhani</option><option value="Repgam">ROG Repgam · Classic</option><option value="Repgam Italic">ROG Repgam · Italic</option></select></div>
+   <div class="field"><label for="avFont">Font</label><select id="avFont"><option value="Repgam" selected>ROG Repgam · Keyboard</option><option value="Repgam Italic">ROG Repgam · Italic</option><option value="Oxanium">ROG Tech · Oxanium</option><option value="Chakra Petch">ROG Modern · Chakra Petch</option><option value="Orbitron">ROG Sci-Fi · Orbitron</option><option value="Rajdhani">ROG Compact · Rajdhani</option></select></div>
    <div class="field"><label for="avFontSize">Font size <output id="avFontSizeOut">76</output></label><input id="avFontSize" type="range" min="32" max="260" value="180"></div>
    <div class="field"><label for="speed">Scroll speed <output id="speedOut">5</output></label><input id="speed" type="range" min="1" max="10" value="5"></div>
   </div></details>
@@ -306,7 +318,7 @@ let zoom=100, rotated=false, frames=[], currentFrame=0, frameTimer=null, recorde
 const canvas=$('ledCanvas'),ctx=canvas.getContext('2d',{alpha:false});
 const mask=document.createElement('canvas');mask.width=canvas.width;mask.height=canvas.height;
 const mctx=mask.getContext('2d',{willReadFrequently:true});
-const defaults={message:'WALL STUDIO',effect:'scroll',brightness:85,glow:70,size:5,speed:5,fontSize:240,font:'Oxanium',rows:'2',duration:2};
+const defaults={message:'WALL STUDIO',effect:'scroll',brightness:85,glow:70,size:5,speed:5,fontSize:240,font:'Repgam',rows:'2',duration:2};
 function setMenu(open){zone.classList.toggle('open',open);zone.classList.remove('hover-open');}
 function syncMenu(){document.body.classList.toggle('menu-visible',zone.classList.contains('open')||zone.classList.contains('hover-open'));}
 const hoverEdge=64;
@@ -355,7 +367,7 @@ function updateOutputs(){
 }
 function applyState(st){
  $('message').value=st.message;$('effect').value=st.effect;$('brightness').value=st.brightness;$('glow').value=st.glow;
- $('size').value=st.size;$('speed').value=st.speed;$('avFontSize').value=st.fontSize;$('avFont').value=st.font==='Repgam'?'Oxanium':st.font;$('avRows').value=st.rows;
+ $('size').value=st.size;$('speed').value=st.speed;$('avFontSize').value=st.fontSize;$('avFont').value=st.font||'Repgam';$('avRows').value=st.rows;
  $('avDuration').value=st.duration;color=st.color;imageSource=st.imageSource||null;
  document.querySelectorAll('.swatch').forEach(b=>b.classList.toggle('selected',b.dataset.color===color));
  updateOutputs();start=performance.now();draw();
