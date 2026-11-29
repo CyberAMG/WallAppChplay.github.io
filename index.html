@@ -135,11 +135,11 @@ main{margin-left:160px;width:calc(100% - 160px);max-width:none;padding:22px 30px
 .av-toolbar{height:39px;background:#191919;border:1px solid #343434;padding:4px 6px;gap:3px}
 .av-tool{min-width:29px;height:28px;border-radius:0;color:#ccc}
 .av-tool:hover,.av-tool.active{background:#303030;border-color:#555;color:#fff}
-.av-stage{min-height:370px;padding:28px;background:#161616;border:1px solid #303030;border-radius:0; background-image:repeating-linear-gradient(135deg,#161616 0 2px,#191919 2px 4px)}
-.av-stage:before{content:"";display:none}
-.av-screen{width:min(100%,850px);padding:0;background:#000;border:1px solid #444;box-shadow:none;transform:none}
-#ledCanvas{background:#000}
-.av-stage-foot{bottom:8px;color:#888}
+.av-stage{min-height:370px;padding:28px;background:#000;border:0;border-radius:0;background-image:none;box-shadow:none}
+.av-stage:before,.av-stage:after{content:none!important;display:none!important}
+.av-screen{width:min(100%,850px);padding:0;background:#000;border:0;box-shadow:none;transform:none}
+#ledCanvas{background:#000;border:0;border-radius:0;box-shadow:none}
+.av-stage-foot{display:none!important}
 .av-side{background:#151515;border:1px solid #353535;border-radius:0}
 .av-side-top{padding:10px 11px;border-bottom:1px solid #383838;font-size:10px;letter-spacing:.6px}
 .av-mode-select{border-radius:0;background:#0a0a0a;border:1px solid #555;padding:6px 8px}
@@ -409,8 +409,8 @@ function getCncLedSprite(radius,color,glow){
  const s=document.createElement('canvas');s.width=s.height=64;
  const g=s.getContext('2d'),rgb=hexRgb(color),col='rgb('+rgb.join(',')+')';
  // Plain dark socket with one flat diffuser. No rings, bevels, glow or highlights.
- g.beginPath();g.arc(32,32,22,0,Math.PI*2);g.fillStyle='#090a0c';g.fill();
- g.beginPath();g.arc(32,32,16.5,0,Math.PI*2);g.fillStyle=col;g.fill();
+ // A single flat LED dot; no housing or decorative layers.
+ g.beginPath();g.arc(32,32,17,0,Math.PI*2);g.fillStyle=col;g.fill();
  ledSpriteCache={key,canvas:s};return s;
 }
 function getLedSprite(radius,color,glow){
@@ -419,8 +419,8 @@ function getLedSprite(radius,color,glow){
  const s=document.createElement('canvas');s.width=s.height=64;
  const g=s.getContext('2d'),rgb=hexRgb(color),col='rgb('+rgb.join(',')+')';
  // Flat, uniform LED face: no gradient, halo, rim, gloss or white highlight.
- g.beginPath();g.arc(32,32,20,0,Math.PI*2);g.fillStyle='#090a0c';g.fill();
- g.beginPath();g.arc(32,32,16.5,0,Math.PI*2);g.fillStyle=col;g.fill();
+ // A single flat LED dot; no housing or decorative layers.
+ g.beginPath();g.arc(32,32,17,0,Math.PI*2);g.fillStyle=col;g.fill();
  ledSpriteCache={key,canvas:s};return s;
 }
 function draw(now=performance.now()){
