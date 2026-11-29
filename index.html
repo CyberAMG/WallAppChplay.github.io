@@ -579,7 +579,7 @@ function draw(now=performance.now()){
    level=pwmLevels[ledIndex]+(target-pwmLevels[ledIndex])*pwmBlend;
    pwmLevels[ledIndex]=level;
   }
-  const active=level>.012;
+  const active=engine==='810'?level>.012:level>.14;
   const r=radius;
   // Socket and inactive lens are cached in socketLayer; only active LEDs are painted per frame.
   if(active){
