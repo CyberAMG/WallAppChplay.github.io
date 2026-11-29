@@ -496,7 +496,16 @@ function draw(now=performance.now()){
     mctx.save();mctx.textAlign='left';
     for(let ch=0;ch<line.length;ch++){
      const glyph=line[ch],gw=mctx.measureText(glyph).width,hit=ch===strongChar;
-     if(hit){mctx.save();mctx.translate(cursor+gw/2+(ledNoise(glitchBeat,ch,711)-.5)*fitted*.13,y+(ledNoise(glitchBeat,ch,713)-.5)*fitted*.16);mctx.scale(1.5,1);mctx.strokeText(glyph,-gw/2,0);mctx.fillText(glyph,-gw/2,0);mctx.restore();}
+     if(hit){mctx.strokeText(glyph,cursor,y);mctx.fillText(glyph,cursor,y);
+      // Horizontal signal tear: clipped slices shift sideways, with no glyph scaling.
+      const tearOffset=(ledNoise(glitchBeat,ch,711)>.5?1:-1)*(fitted*(.10+ledNoise(glitchBeat,ch,712)*.20));
+      const sliceY=y+(ledNoise(glitchBeat,ch,713)-.5)*fitted*.38;
+      const sliceH=Math.max(2,fitted*(.09+ledNoise(glitchBeat,ch,714)*.10));
+      mctx.save();mctx.beginPath();mctx.rect(cursor-2,sliceY-sliceH/2,gw+4,sliceH);mctx.clip();
+      mctx.strokeText(glyph,cursor+tearOffset,y);mctx.fillText(glyph,cursor+tearOffset,y);mctx.restore();
+      const secondOffset=-tearOffset*.62,secondY=y+(ledNoise(glitchBeat,ch,715)-.5)*fitted*.46;
+      mctx.save();mctx.beginPath();mctx.rect(cursor-2,secondY-sliceH*.35,gw+4,sliceH*.7);mctx.clip();
+      mctx.strokeText(glyph,cursor+secondOffset,y);mctx.fillText(glyph,cursor+secondOffset,y);mctx.restore();}
      else{mctx.strokeText(glyph,cursor,y);mctx.fillText(glyph,cursor,y);}
      cursor+=gw;
     }
