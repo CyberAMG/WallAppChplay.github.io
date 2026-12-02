@@ -257,6 +257,15 @@ body.menu-visible main{filter:brightness(.65);pointer-events:none}
  .av-side{display:block!important}
  .av-accordion{border-right:0!important}
 }
+
+/* Compact editor scale: keep the ultrawide layout, but reduce its overall UI size. */
+@media(min-width:801px){
+ .av-workspace{zoom:.9!important;width:111.111%!important}
+}
+@media(min-width:801px) and (max-width:1100px){
+ .av-workspace{zoom:.94!important;width:106.383%!important}
+}
+
 </style>
 </head>
 <body>
