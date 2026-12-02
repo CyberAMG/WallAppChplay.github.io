@@ -65,7 +65,7 @@ main{width:100%;max-width:none;margin:0;padding:34px 38px 90px}
 .panel{background:linear-gradient(145deg,#14161d,#0e1016);border:1px solid #34303a;border-radius:12px;padding:19px;box-shadow:inset 0 1px #ffffff08,0 15px 45px #0003;position:relative}.panel:before{content:"";position:absolute;left:0;top:0;width:48px;height:2px;background:var(--accent)}
 .panel-title{display:flex;align-items:center;justify-content:space-between;font-size:11px;letter-spacing:1.5px;font-weight:800;margin-bottom:17px}
 .panel-title small{font-size:9px;color:#788090}
-#ledCanvas{width:100%;display:block;aspect-ratio:16/7;background:#050609;border:1px solid #262b35;border-radius:12px}
+#ledCanvas{width:100%;display:block;aspect-ratio:21/9;background:#050609;border:1px solid #262b35;border-radius:12px}
 .canvas-note{color:#7e8593;font-size:10px;line-height:1.6;margin-top:12px}
 .field{margin:16px 0}
 .field label{display:flex;justify-content:space-between;color:#c6cad3;font-size:11px;margin-bottom:8px}
@@ -231,6 +231,32 @@ body.menu-visible main{filter:brightness(.65);pointer-events:none}
  #ledCanvas{display:block!important;width:100%!important;max-width:none!important;height:auto!important;aspect-ratio:16/7}
 }
 
+
+/* Wide-screen LED editor: full-width 21:9 canvas with controls arranged below. */
+@media(min-width:801px){
+ #custom{width:calc(100% + 44px)!important;max-width:none!important;margin-left:-22px!important;margin-right:-22px!important;padding-left:0!important;padding-right:0!important}
+ .av-workspace{display:flex!important;flex-direction:column!important;align-items:stretch!important;width:100%!important;gap:12px!important}
+ .av-left{width:100%!important;min-width:0!important}
+ .av-stage{width:100%!important;min-width:0!important;min-height:0!important;padding:8px!important}
+ .av-screen{display:block!important;width:100%!important;max-width:none!important;min-width:0!important;padding:0!important;margin:0!important}
+ #ledCanvas{display:block!important;width:100%!important;max-width:none!important;height:auto!important;aspect-ratio:21/9!important}
+ .av-side{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;align-items:start!important;width:100%!important;min-width:0!important;gap:0!important}
+ .av-side-top{grid-column:1/-1!important}
+ .av-accordion{min-width:0!important;border-right:1px solid #363636!important;border-bottom:0!important}
+ .av-accordion:last-child{border-right:0!important}
+ .av-accordion-body{min-width:0!important}
+ .av-library{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+}
+@media(min-width:801px) and (max-width:1250px){
+ .av-side{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .av-accordion:nth-of-type(odd){border-right:0!important}
+ .av-accordion:nth-of-type(-n+3){border-bottom:1px solid #363636!important}
+}
+@media(max-width:800px){
+ #ledCanvas{aspect-ratio:21/9!important}
+ .av-side{display:block!important}
+ .av-accordion{border-right:0!important}
+}
 </style>
 </head>
 <body>
@@ -283,7 +309,7 @@ body.menu-visible main{filter:brightness(.65);pointer-events:none}
    <button class="av-tool" id="avUndo" title="Undo">↶</button><button class="av-tool" id="avRedo" title="Redo">↷</button><button class="av-tool" id="avRotate" title="Rotate">⟳</button><span class="av-tool-sep"></span>
    <span style="flex:1"></span><button class="av-tool" id="avReset" title="Reset">⟲</button><button class="av-tool" id="avExportPng" title="Export PNG">↓ PNG</button><button class="av-tool" id="avRecord" title="Record WebM">● REC</button>
   </div>
-  <div class="av-stage"><div class="av-screen"><canvas id="ledCanvas" width="960" height="420"></canvas></div><div class="av-stage-foot"><span>WALL MATRIX DISPLAY</span><span id="avZoomLabel">100%</span></div></div>
+  <div class="av-stage"><div class="av-screen"><canvas id="ledCanvas" width="1260" height="540"></canvas></div><div class="av-stage-foot"><span>WALL MATRIX DISPLAY</span><span id="avZoomLabel">100%</span></div></div>
   <div class="av-timeline">
    <div class="av-timeline-head"><span>ANIMATION TIMELINE</span><div class="av-timeline-actions"><button id="avAddFrame">＋ ADD FRAME</button><button id="avDeleteFrame">− DELETE</button></div></div>
    <div class="av-frames" id="avFrames"><button class="av-frame active"><div class="av-frame-preview"></div>FRAME 01 · 2.0s</button></div>
@@ -451,7 +477,7 @@ function draw(now=performance.now()){
  const w=canvas.width,h=canvas.height,t=(now-start)/1000;
  const effect=$('effect').value,scrollMode=effect==='scroll'||effect==='scroll-glitch',glitchMode=effect==='glitch'||effect==='scroll-glitch',brightness=+$('brightness').value/100,glow=+$('glow').value/100,dot=+$('size').value;
  const glitchRate=1.25/1.15,glitchCycle=Math.floor(t/glitchRate),glitchLocal=(t/glitchRate)%1,glitchSeed=ledNoise(glitchCycle,19,7),glitchRoll=ledNoise(glitchCycle,37,11),glitchPower=(glitchRoll>.8965?2.45*1.3:glitchRoll>.76?1.55:1)*1.08,glitchQuick=glitchRoll>.83&&glitchRoll<=.91,glitchStart=.07+ledNoise(glitchCycle,23,9)*.36,glitchLength=(glitchQuick?.035+ledNoise(glitchCycle,39,5)*.045:(.12+ledNoise(glitchCycle,29,5)*.15)*(glitchPower>2?1.12:1))*.9,glitchBurst=glitchMode&&glitchSeed>.10&&glitchLocal>glitchStart&&glitchLocal<glitchStart+glitchLength,glitchType=Math.floor(ledNoise(glitchCycle,31,4)*4),glitchTick=Math.floor(t*8),glitchBeat=glitchCycle;
- const cols=engine==='810'?30:230,rows=engine==='810'?27:100,left=8,right=w-8,top=8,bottom=h-8,pattern=$('avLedPattern').value,stagger=pattern==='rog-stagger';
+ const cols=engine==='810'?30:253,rows=engine==='810'?27:100,left=8,right=w-8,top=8,bottom=h-8,pattern=$('avLedPattern').value,stagger=pattern==='rog-stagger';
  if(engine==='810'&&pwmLevels.length!==810)pwmLevels=new Float32Array(810);
  const pwmDt=pwmTime?Math.min(.05,(now-pwmTime)/1000):.016;pwmTime=now;
  const pwmBlend=1-Math.exp(-pwmDt/.045);
@@ -463,7 +489,7 @@ function draw(now=performance.now()){
  // Center the complete lattice instead of stretching rows to fill the canvas.
  const gridLeft=(w-(cols-1+(stagger?.5:0))*sx)/2;
  const gridTop=(h-(rows-1)*sy)/2;
- const radius=pitch*(.265+dot*.043);
+ const radius=pitch*(.265+dot*.043)*.9;
  // Reset the visible canvas drawing state every frame so no prior transform,
  // clipping, filter or blend mode can distort or cover the LED circles.
  ctx.setTransform(1,0,0,1,0,0);
@@ -627,7 +653,7 @@ function draw(now=performance.now()){
    const a=Math.min(1,brightness*pulse);
    // One true circular LED per grid cell. Use one radius on both axes.
    // Diameter stays proportional to the grid pitch; no sprite scaling involved.
-   const ledRadius=pitch*(.265+dot*.043)*.55625;
+   const ledRadius=radius*.55625;
    ctx.globalAlpha=a;
    ctx.beginPath();
    ctx.ellipse(x,y,ledRadius,ledRadius,0,0,Math.PI*2);
