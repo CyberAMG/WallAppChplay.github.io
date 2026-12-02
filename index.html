@@ -260,7 +260,7 @@ body.menu-visible main{filter:brightness(.65);pointer-events:none}
 
 
 
-/* Exact 50/50 viewport split: LED occupies the upper half, settings the lower half. */
+/* Full-width native 21:9 LED canvas; settings use the remaining screen area. */
 @media(min-width:801px){
  html,body{width:100%;height:100%;min-height:0;margin:0;overflow:hidden}
  main{width:100%;height:100dvh;max-width:none;margin:0;padding:0;overflow:hidden}
@@ -272,40 +272,38 @@ body.menu-visible main{filter:brightness(.65);pointer-events:none}
  #custom>.av-head{display:none!important}
  .av-workspace{
   display:grid!important;grid-template-columns:minmax(0,1fr)!important;
-  grid-template-rows:50dvh 50dvh!important;
+  grid-template-rows:auto minmax(0,1fr)!important;
   gap:0!important;width:100%;height:100dvh;max-height:100dvh;
   min-height:0;margin:0;padding:0;overflow:hidden;
  }
- .av-left{
-  display:contents!important;
- }
- /* Upper 50%: LED only. Keep the native 21:9 ratio and center it without stretching. */
+ .av-left{display:contents!important}
+ /* LED fills both horizontal edges while retaining its exact 21:9 proportions. */
  .av-stage{
   grid-row:1;grid-column:1;position:relative;
-  display:grid!important;place-items:center;
-  width:100%;height:50dvh;min-height:0;max-height:50dvh;
-  margin:0;padding:0;overflow:hidden;background:#000;border:0;
+  display:grid!important;place-items:stretch;
+  width:100%;height:auto;min-height:0;max-height:none;
+  aspect-ratio:21/9;margin:0;padding:0;
+  overflow:visible;background:#000;border:0;
  }
  .av-screen{
   display:grid!important;place-items:center;
-  width:min(100%,calc(50dvh * 2.3333333333))!important;
-  max-width:100%;height:auto;max-height:50dvh;min-width:0;
-  margin:0;padding:0;overflow:hidden;background:#000;border:0;box-shadow:none;
+  width:100%!important;max-width:none;height:100%;max-height:none;min-width:0;
+  aspect-ratio:21/9;margin:0;padding:0;overflow:hidden;
+  background:#000;border:0;box-shadow:none;
  }
  #ledCanvas{
-  display:block!important;width:100%!important;max-width:100%!important;
-  height:auto!important;max-height:50dvh;aspect-ratio:21/9;
-  object-fit:contain;margin:0;padding:0;border:0;
+  display:block!important;width:100vw!important;max-width:none!important;
+  height:auto!important;max-height:none;aspect-ratio:21/9;
+  object-fit:fill;margin:0;padding:0;border:0;
  }
  .av-stage-foot{position:absolute;bottom:4px;left:8px;right:8px;font-size:8px}
- /* Hide editor chrome that would steal height from the two requested halves. */
  .av-head,.av-toolbar,.av-timeline{display:none!important}
- /* Lower 50%: settings only, with internal scrolling if content exceeds its half. */
+ /* Settings occupy everything below the full-width LED panel. */
  .av-side{
   grid-row:2;grid-column:1;display:grid!important;
   grid-template-columns:repeat(4,minmax(0,1fr));
   grid-auto-rows:min-content;align-content:start;align-items:start;
-  gap:7px;width:100%;height:50dvh;min-height:0;max-height:50dvh;
+  gap:7px;width:100%;height:100%;min-height:0;max-height:100%;
   margin:0;padding:9px 10px;overflow-x:hidden;overflow-y:auto;
   box-sizing:border-box;border-radius:0;
  }
