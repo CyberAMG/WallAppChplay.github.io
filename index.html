@@ -395,8 +395,13 @@ body.menu-visible main{filter:brightness(.65);pointer-events:none}
   margin:0!important;padding:0!important;overflow:visible!important;background:#000!important;border:0!important;box-shadow:none!important;
  }
  #ledCanvas{
-  display:block!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;
-  min-width:0!important;margin:0!important;padding:0!important;border:0!important;aspect-ratio:32/9!important;object-fit:contain!important;
+  /* Preserve the real 1920x540 (32:9) canvas ratio; never stretch it to the stage box. */
+  display:block!important;
+  width:auto!important;height:auto!important;
+  max-width:100%!important;max-height:100%!important;
+  min-width:0!important;min-height:0!important;
+  aspect-ratio:32/9!important;object-fit:contain!important;
+  flex:0 1 auto!important;margin:0 auto!important;padding:0!important;border:0!important;
  }
  .av-stage-foot{display:none!important}
  .av-timeline{
