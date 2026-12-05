@@ -396,7 +396,7 @@ body.menu-visible main{filter:brightness(.65);pointer-events:none}
    <button class="av-tool" id="avUndo" title="Undo">↶</button><button class="av-tool" id="avRedo" title="Redo">↷</button><button class="av-tool" id="avRotate" title="Rotate">⟳</button><span class="av-tool-sep"></span>
    <span style="flex:1"></span><button class="av-tool" id="avReset" title="Reset">⟲</button><button class="av-tool" id="avExportPng" title="Export PNG">↓ PNG</button><button class="av-tool" id="avRecord" title="Record WebM">● REC</button>
   </div>
-  <div class="av-stage"><div class="av-screen"><canvas id="ledCanvas" width="1260" height="540"></canvas></div><div class="av-stage-foot"><span>WALL MATRIX DISPLAY</span><span id="avZoomLabel">100%</span></div></div>
+  <div class="av-stage"><div class="av-screen"><canvas id="ledCanvas" width="1920" height="540"></canvas></div><div class="av-stage-foot"><span>WALL MATRIX DISPLAY</span><span id="avZoomLabel">100%</span></div></div>
   <div class="av-timeline">
    <div class="av-timeline-head"><span>ANIMATION TIMELINE</span><div class="av-timeline-actions"><button id="avAddFrame">＋ ADD FRAME</button><button id="avDeleteFrame">− DELETE</button></div></div>
    <div class="av-frames" id="avFrames"><button class="av-frame active"><div class="av-frame-preview"></div>FRAME 01 · 2.0s</button></div>
@@ -451,6 +451,9 @@ let zoom=100, rotated=false, frames=[], currentFrame=0, frameTimer=null, recorde
 const canvas=$('ledCanvas'),ctx=canvas.getContext('2d',{alpha:false});
 const mask=document.createElement('canvas');mask.width=canvas.width;mask.height=canvas.height;
 const mctx=mask.getContext('2d',{willReadFrequently:true});
+let motionPrev=document.createElement('canvas'),motionNext=document.createElement('canvas');
+[motionPrev,motionNext].forEach(c=>{c.width=canvas.width;c.height=canvas.height;});
+let motionPrevCtx=motionPrev.getContext('2d'),motionNextCtx=motionNext.getContext('2d'),motionStamp=0;
 const defaults={message:'WALL STUDIO',effect:'scroll',brightness:85,glow:70,size:5,speed:5,fontSize:240,font:'scar-pixel',ledEngine:'current',ledPattern:'rog-stagger',textEnabled:true,ledPower:true,loop:true,duration:2};
 function setMenu(open){zone.classList.toggle('open',open);zone.classList.remove('hover-open');}
 function syncMenu(){document.body.classList.toggle('menu-visible',zone.classList.contains('open')||zone.classList.contains('hover-open'));}
@@ -558,7 +561,7 @@ function draw(now=performance.now()){
  cancelAnimationFrame(raf);raf=0;
  if(document.hidden)return;
  const engine=$('avLedEngine').value;
- if(now-lastPaint<(engine==='810'?16:30)){raf=requestAnimationFrame(draw);return;}
+ if(now-lastPaint<16.67){raf=requestAnimationFrame(draw);return;}
  lastPaint=now;
  if(!custom.classList.contains('active'))return;
  const w=canvas.width,h=canvas.height,t=(now-start)/1000;
@@ -625,6 +628,7 @@ function draw(now=performance.now()){
    const fitScale=Math.min(1,maxW/widest(),maxH/(safeLines.length*lineHeight));
    if(fitScale<1){fitted*=fitScale;setFont();lineHeight=fitted*1.08;}
   }
+  fitted*=.9;setFont();lineHeight=fitted*1.08;
   const totalH=lineHeight*safeLines.length;
   const baseY=(h-totalH)/2+lineHeight/2;
   const scrollWidth=Math.max(1,...safeLines.map(item=>mctx.measureText(item).width));
@@ -665,6 +669,23 @@ function draw(now=performance.now()){
    const lowCtx=low.getContext('2d');lowCtx.imageSmoothingEnabled=true;lowCtx.clearRect(0,0,cols,rows);lowCtx.drawImage(mask,0,0,cols,rows);
    mctx.clearRect(0,0,w,h);mctx.imageSmoothingEnabled=false;mctx.drawImage(low,0,0,w,h);mctx.imageSmoothingEnabled=true;
   }
+ }
+ // Add a very light directional LED afterimage only while scrolling.
+ // Save the clean current mask separately so the trail never accumulates.
+ if(scrollMode){
+  motionNextCtx.setTransform(1,0,0,1,0,0);motionNextCtx.clearRect(0,0,w,h);
+  motionNextCtx.drawImage(mask,0,0);
+  const dt=motionStamp?Math.min(.05,(now-motionStamp)/1000):0;
+  const trailShift=Math.min(8,+$('speed').value*38*dt);
+  if(motionStamp&&trailShift>.05){
+   mctx.save();mctx.globalAlpha=.105;mctx.filter='blur(1.15px)';
+   mctx.drawImage(motionPrev,trailShift,0);mctx.restore();
+  }
+  [motionPrev,motionNext]=[motionNext,motionPrev];
+  [motionPrevCtx,motionNextCtx]=[motionNextCtx,motionPrevCtx];
+  motionStamp=now;
+ }else{
+  motionPrevCtx.clearRect(0,0,w,h);motionNextCtx.clearRect(0,0,w,h);motionStamp=0;
  }
  // Glitch details are drawn into the LED source mask, so every fragment becomes lit LED dots.
  if(glitchMode&&glitchBurst){
