@@ -864,3 +864,56 @@ updateOutputs();draw();renderFramesInit();checkpoint();showCustom();
 </script>
 </body>
 </html>
+
+/* Desktop layout correction: toolbar, LED preview and timeline occupy separate rows. */
+@media(min-width:801px){
+ #custom{overflow:hidden!important}
+ .av-workspace{
+  position:absolute!important;inset:0!important;
+  display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+  grid-template-rows:50dvh 50dvh!important;
+  width:100vw!important;height:100dvh!important;max-height:100dvh!important;
+  gap:0!important;overflow:hidden!important;
+ }
+ .av-left{
+  position:relative!important;grid-row:1!important;grid-column:1!important;
+  display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+  grid-template-rows:38px minmax(0,1fr) auto!important;
+  width:100%!important;height:50dvh!important;min-width:0!important;min-height:0!important;
+  gap:0!important;overflow:hidden!important;
+ }
+ .av-toolbar{
+  position:relative!important;inset:auto!important;z-index:2!important;
+  width:auto!important;height:38px!important;min-height:38px!important;
+  margin:0 8px!important;box-sizing:border-box!important;
+ }
+ .av-stage{
+  position:relative!important;inset:auto!important;display:grid!important;
+  place-items:center!important;width:100%!important;height:100%!important;
+  min-height:0!important;max-height:none!important;margin:0!important;
+  padding:0!important;overflow:hidden!important;background:#000!important;
+ }
+ .av-screen{
+  position:relative!important;inset:auto!important;display:flex!important;
+  align-items:center!important;justify-content:center!important;
+  width:100%!important;height:100%!important;max-width:none!important;
+  min-width:0!important;min-height:0!important;margin:0!important;padding:0!important;
+  overflow:visible!important;background:#000!important;border:0!important;box-shadow:none!important;
+ }
+ #ledCanvas{
+  display:block!important;width:100%!important;height:100%!important;
+  max-width:100%!important;max-height:100%!important;min-width:0!important;
+  margin:0!important;padding:0!important;border:0!important;
+  aspect-ratio:32/9!important;object-fit:contain!important;
+ }
+ .av-timeline{
+  position:relative!important;inset:auto!important;z-index:2!important;
+  width:auto!important;max-height:88px!important;margin:0 8px 6px!important;
+  overflow:auto!important;box-sizing:border-box!important;
+ }
+ .av-side{
+  position:relative!important;grid-row:2!important;grid-column:1!important;
+  width:100vw!important;height:50dvh!important;min-height:0!important;max-height:50dvh!important;
+  margin:0!important;overflow-x:hidden!important;overflow-y:auto!important;
+ }
+}
