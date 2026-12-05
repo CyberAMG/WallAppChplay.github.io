@@ -351,6 +351,16 @@ body.menu-visible main{filter:brightness(.65);pointer-events:none}
  .av-head{display:none!important}
  .av-workspace{top:0!important}
 }
+
+ 
+/* Keep the LED preview edges clear; inner wrappers must not crop the canvas. */
+@media(min-width:801px){
+ .av-left,.av-stage,.av-screen{
+  overflow:visible!important;
+ }
+ .av-stage{inset:0!important}
+ #ledCanvas{position:relative!important;left:0!important;right:0!important}
+}
 </style>
 </head>
 <body>
