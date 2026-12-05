@@ -628,7 +628,7 @@ function draw(now=performance.now()){
    const fitScale=Math.min(1,maxW/widest(),maxH/(safeLines.length*lineHeight));
    if(fitScale<1){fitted*=fitScale;setFont();lineHeight=fitted*1.08;}
   }
-  fitted*=.81;setFont();lineHeight=fitted*1.08;
+  fitted*=.9;setFont();lineHeight=fitted*1.08;
   const totalH=lineHeight*safeLines.length;
   const baseY=(h-totalH)/2+lineHeight/2;
   const scrollWidth=Math.max(1,...safeLines.map(item=>mctx.measureText(item).width));
@@ -661,7 +661,7 @@ function draw(now=performance.now()){
     }
     mctx.restore();
    }else if(scrollMode){mctx.strokeText(safeLines[i],x,y);mctx.fillText(safeLines[i],x,y);}
-   else{mctx.strokeText(safeLines[i],x,y);mctx.fillText(safeLines[i],x,y);}
+   else{mctx.strokeText(safeLines[i],x,y,maxW);mctx.fillText(safeLines[i],x,y,maxW);}
   }
   if(pixelFont){
    // Pixel variant is sampled from the actual Repgam Italic glyphs, not a substitute typeface.
@@ -678,7 +678,7 @@ function draw(now=performance.now()){
   const dt=motionStamp?Math.min(.05,(now-motionStamp)/1000):0;
   const trailShift=Math.min(8,+$('speed').value*38*dt);
   if(motionStamp&&trailShift>.05){
-   mctx.save();mctx.globalAlpha=.14;mctx.filter='blur(1.5px)';
+   mctx.save();mctx.globalAlpha=.105;mctx.filter='blur(1.15px)';
    mctx.drawImage(motionPrev,trailShift,0);mctx.restore();
   }
   [motionPrev,motionNext]=[motionNext,motionPrev];
